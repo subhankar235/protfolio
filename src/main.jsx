@@ -317,7 +317,7 @@ function App() {
         <FluidDistortionCanvas
           imageUrl="/editorial_man.jpg"
           className="hero-fluid-canvas"
-          strength={0.045}
+          strength={0.052}
         />
         <div className="hero-rim-overlay" />
 
