@@ -224,6 +224,11 @@ function prepareEditorialTexture(img) {
   // 2. Draw portrait subject
   ctx.drawImage(img, 0, 0, width, height)
 
+  // If the image is a custom anime hero that already has the exact lighting and cyan accent, preserve its pristine pixels!
+  if (img.src && (img.src.includes('anime_hero') || img.src.includes('anime_boy'))) {
+    return canvas
+  }
+
   try {
     const imgData = ctx.getImageData(0, 0, width, height)
     const data = imgData.data
@@ -305,7 +310,7 @@ function prepareEditorialTexture(img) {
 }
 
 export default function FluidDistortionCanvas({
-  imageUrl = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=1800&q=85',
+  imageUrl = '/anime_hero.jpg',
   strength = 0.045,
   className = '',
 }) {

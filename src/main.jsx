@@ -315,7 +315,7 @@ function App() {
         {/* Full-bleed photographic composition & WebGL interactive liquid distortion layer */}
         <div className="hero-visual" />
         <FluidDistortionCanvas
-          imageUrl="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=1800&q=85"
+          imageUrl="/anime_hero.jpg"
           className="hero-fluid-canvas"
           strength={0.045}
         />
@@ -496,7 +496,7 @@ function App() {
             <div className="portfolio-widget-bar">
               <div className="portfolio-capsule-widget">
                 <img
-                  src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=60&q=80"
+                  src="/anime_hero.jpg"
                   alt="Avatar thumbnail"
                   className="portfolio-capsule-avatar"
                 />
