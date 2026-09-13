@@ -480,9 +480,9 @@ button {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 74% 28%, rgba(255, 69, 0, 0.45) 0%, rgba(220, 20, 60, 0.25) 32%, transparent 65%),
-    linear-gradient(to right, #080808 32%, rgba(8, 8, 8, 0.78) 58%, rgba(8, 8, 8, 0.12) 100%),
-    linear-gradient(to top, #080808 12%, transparent 38%);
+    radial-gradient(circle at 74% 28%, rgba(255, 69, 0, 0.45) 0%, rgba(220, 20, 60, 0.25) 32%, transparent 68%),
+    linear-gradient(to right, rgba(8, 8, 8, 0.42) 0%, rgba(8, 8, 8, 0.18) 38%, transparent 68%),
+    linear-gradient(to top, rgba(8, 8, 8, 0.65) 0%, transparent 25%);
   pointer-events: none;
   z-index: 2;
 }
@@ -496,6 +496,7 @@ button {
   opacity: 0;
   transform: translateY(14px);
   transition: opacity 0.8s ease, transform 0.8s ease;
+  pointer-events: none;
 }
 
 .hero-container.loaded .hero-pitch-block {
@@ -584,6 +585,12 @@ button {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  pointer-events: none;
+}
+
+.hero-lower-section a,
+.hero-lower-section button {
+  pointer-events: auto;
 }
 
 /* Lower-Left Angled Meta Index */

@@ -48,9 +48,14 @@ void main() {
   float gray = dot(color.rgb, vec3(0.299, 0.587, 0.114));
   color.rgb = mix(color.rgb, vec3(gray), 0.08);
 
-  // Tactile liquid surface specular highlight along wave crests
+  // Tactile water surface liquid refraction & caustic ripple wave glow
+  // Ensures water ripples are vividly visible across the entire canvas (including shadows and left side)
   float dispIntensity = length(dispVector);
-  color.rgb += vec3(dispIntensity * 0.09, dispIntensity * 0.035, dispIntensity * 0.012);
+  if (dispIntensity > 0.004) {
+    vec3 waterGlow = vec3(1.0, 0.45, 0.18) * (dispIntensity * 0.45);
+    vec3 waveHighlight = vec3(0.35, 0.65, 0.95) * (abs(dispVector.x - dispVector.y) * 0.35);
+    color.rgb += waterGlow + waveHighlight;
+  }
 
   gl_FragColor = color;
 }
@@ -185,25 +190,25 @@ export default function FluidDistortionCanvas({
     const ripples = []
     let lastPointer = { x: 0, y: 0, time: 0, active: false }
 
-    const addRipple = (x, y, vx, vy) => {
+    const addRipple = (x, y, vx = 0.5, vy = 0.5, power = 1.0) => {
       const speed = Math.sqrt(vx * vx + vy * vy)
-      const clampedSpeed = Math.min(speed, 50)
+      const clampedSpeed = Math.min(speed, 60)
       ripples.push({
         x: x * DISP_SIZE,
         y: y * DISP_SIZE,
         vx: (vx / (speed || 1)),
         vy: (vy / (speed || 1)),
         radius: 4,
-        maxRadius: Math.max(28, Math.min(80, clampedSpeed * 3)),
-        strength: Math.min(1.0, 0.4 + clampedSpeed * 0.03),
+        maxRadius: Math.max(38, Math.min(100, clampedSpeed * 3.6 * power)),
+        strength: Math.min(1.0, (0.5 + clampedSpeed * 0.035) * power),
         age: 0,
       })
-      if (ripples.length > 40) {
+      if (ripples.length > 50) {
         ripples.shift()
       }
     }
 
-    const handlePointer = (clientX, clientY) => {
+    const handlePointer = (clientX, clientY, isDown = false) => {
       const rect = canvas.getBoundingClientRect()
       if (rect.width === 0 || rect.height === 0) return
 
@@ -213,6 +218,14 @@ export default function FluidDistortionCanvas({
       if (nx < 0 || nx > 1 || ny < 0 || ny > 1) return
 
       const now = performance.now()
+      if (isDown) {
+        // Immediate splash ripples when tapping/clicking anywhere on the screen
+        addRipple(nx, ny, 1.0, 0.8, 1.4)
+        addRipple(nx, ny, -0.8, -1.0, 1.1)
+        lastPointer = { x: clientX, y: clientY, time: now, active: true }
+        return
+      }
+
       if (lastPointer.active) {
         const dx = clientX - lastPointer.x
         const dy = clientY - lastPointer.y
@@ -220,25 +233,35 @@ export default function FluidDistortionCanvas({
         const dt = Math.max(now - lastPointer.time, 1)
 
         // Threshold so we spawn fluid points smoothly
-        if (dist > 8 || dt > 60) {
-          const vx = (dx / dt) * 16
-          const vy = (dy / dt) * 16
+        if (dist > 4 || dt > 45) {
+          const vx = (dx / dt) * 18
+          const vy = (dy / dt) * 18
           addRipple(nx, ny, vx, vy)
         }
       } else {
-        addRipple(nx, ny, 0.5, 0.5)
+        addRipple(nx, ny, 0.8, 0.8, 1.0)
       }
 
       lastPointer = { x: clientX, y: clientY, time: now, active: true }
     }
 
+    const onPointerDown = (e) => {
+      handlePointer(e.clientX, e.clientY, true)
+    }
+
     const onPointerMove = (e) => {
-      handlePointer(e.clientX, e.clientY)
+      handlePointer(e.clientX, e.clientY, false)
+    }
+
+    const onTouchStart = (e) => {
+      if (e.touches.length > 0) {
+        handlePointer(e.touches[0].clientX, e.touches[0].clientY, true)
+      }
     }
 
     const onTouchMove = (e) => {
       if (e.touches.length > 0) {
-        handlePointer(e.touches[0].clientX, e.touches[0].clientY)
+        handlePointer(e.touches[0].clientX, e.touches[0].clientY, false)
       }
     }
 
@@ -246,8 +269,10 @@ export default function FluidDistortionCanvas({
       lastPointer.active = false
     }
 
-    // Attach listeners to window and canvas to capture smooth sweeps across the hero
+    // Attach listeners to window and canvas to capture smooth sweeps and taps across the entire hero
+    window.addEventListener('pointerdown', onPointerDown, { passive: true })
     window.addEventListener('pointermove', onPointerMove, { passive: true })
+    window.addEventListener('touchstart', onTouchStart, { passive: true })
     window.addEventListener('touchmove', onTouchMove, { passive: true })
     canvas.addEventListener('pointerleave', onPointerLeave)
 
