@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ArrowUpRight, ChevronLeft, ChevronRight, Plus, Play, Menu, X, Slash } from 'lucide-react'
 import './styles.css'
+import FluidDistortionCanvas from './FluidDistortionCanvas'
 
 const PORTFOLIO_CASES = [
   {
@@ -55,19 +56,49 @@ const PREMIUM_SERVICES = [
 
 
 const ARCHIVE = [
-  { year: '2026', name: 'Field Guide', img: 'https://images.unsplash.com/photo-1500534623283-312aade485b7?w=600&q=80' },
-  { year: '—', name: 'Northbound' },
-  { year: '2024', name: 'Kestrel Rebrand', img: 'https://images.unsplash.com/photo-1478147427282-58a87a120781?w=600&q=80' },
-  { year: '2023', name: 'Tideline', img: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=600&q=80' },
-  { year: '2022', name: 'Boreal', img: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=600&q=80' },
+  { year: '2025', name: 'Outside' },
+  { year: '—', name: 'Zuric' },
+  {
+    year: '2024',
+    name: 'Wall Out',
+    img: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=600&q=80',
+    alt: 'Architectural building exterior',
+  },
+  {
+    year: '2019',
+    name: 'Geaton',
+    img: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=600&q=80',
+    alt: 'Panoramic landscape frame',
+  },
+  {
+    year: '2020',
+    name: 'Skate',
+    img: 'https://images.unsplash.com/photo-1520045892732-304bc3ac5d8e?w=600&q=80',
+    alt: 'Action sports photograph',
+  },
 ]
 
 const FAQS = [
-  ['How is FUEL different from an in-house hire or a freelancer?', "You get a full team — strategy, design, motion, and production — that's already worked across a dozen markets, without the overhead of hiring one function at a time."],
-  ['What happens after we submit a project brief?', "A strategist reviews it within two business days. If it's a fit, we schedule a scoping call and you'll have a proposal within the week."],
-  ["Do you work with brands that haven't launched anywhere yet?", "Yes — about a third of our engagements are first launches. We just build the system with the next market already in mind."],
-  ['How long does a typical engagement run?', 'Identity work runs six to ten weeks. Ongoing Partner engagements are ongoing by design, structured in quarterly arcs.'],
-  ['Can we start with a single project before committing further?', "That's the Foundation tier — a complete, self-contained engagement with no assumption you'll continue."],
+  [
+    'What distinguishes us from other agencies?',
+    'We replace traditional agency overhead and slow turnarounds with senior-led design systems, direct access to makers, transparent fixed monthly pricing, and high-velocity delivery.',
+  ],
+  [
+    'Why not hire an in-house designer or freelancer?',
+    'A senior in-house designer now commands $120k+ plus benefits, while freelancers vary in reliability and scope. Fuel provides a multidisciplinary, senior team ready to start within 24 hours without long-term overhead.',
+  ],
+  [
+    'Are creative requests truly unlimited?',
+    'Yes. Once subscribed, you can add as many requests to your queue as you like, and they will be delivered one by one with rapid turnarounds and unlimited revisions.',
+  ],
+  [
+    'How fast will I receive my work?',
+    'Most design requests are completed within 48 to 72 hours. Complex deliverables like comprehensive design systems or full web builds are broken down into continuous milestone drops.',
+  ],
+  [
+    'What if I have a single project?',
+    'You can pause or cancel your subscription anytime once your project is complete, or engage with our Foundation tier for a dedicated, single-scope sprint.',
+  ],
 ]
 
 const MARQUEE_LOGOS = [
@@ -255,8 +286,13 @@ function App() {
         {/* Subtle Film Grain Overlay across the entire viewport */}
         <div className="film-grain" />
 
-        {/* Full-bleed photographic composition & crimson/orange rim light overlay */}
+        {/* Full-bleed photographic composition & WebGL interactive liquid distortion layer */}
         <div className="hero-visual" />
+        <FluidDistortionCanvas
+          imageUrl="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=1800&q=85"
+          className="hero-fluid-canvas"
+          strength={0.06}
+        />
         <div className="hero-rim-overlay" />
 
         {/* Center-Left Pitch Block (~35% down from top, max width 380px) */}
@@ -688,83 +724,177 @@ function App() {
         </div>
       </section>
 
-      {/* Field Notes Section */}
-      <section className="section" id="archive">
-        <SectionIndicatorRow index="06" name="Field Notes" />
-        <div className="archive">
+      {/* SECTION 8: PROJECT ARCHIVE / INDEX (LIGHT THEME) */}
+      <section className="section project-archive-section" id="archive">
+        {/* Section Meta Header: ( 06 ) | (Archive) | (c) 2025 */}
+        <SectionIndicatorRow index="06" name="Archive" />
+
+        <div className="archive-interactive-list">
           {ARCHIVE.map(a => (
-            <div className="archive-row" key={a.name}>
-              <small>{a.year}</small>
-              <b>{a.name}</b>
-              {a.img ? <img src={a.img} alt={a.name} /> : <i />}
-            </div>
+            <Reveal key={a.name}>
+              <div className="archive-table-row">
+                <div className="archive-row-meta">
+                  <span className="archive-col-year">{a.year}</span>
+                  <h3 className="archive-col-name">{a.name}</h3>
+                </div>
+                <div className="archive-thumb-box">
+                  {a.img && (
+                    <img
+                      src={a.img}
+                      alt={a.alt || a.name}
+                      className="archive-thumb-image"
+                      loading="lazy"
+                    />
+                  )}
+                </div>
+              </div>
+            </Reveal>
           ))}
         </div>
       </section>
 
-      {/* Reach Section */}
-      <section className="section reach" id="reach">
-        <SectionIndicatorRow index="07" name="Reach" />
-        <div className="reach-image">
-          <Button href="#contact">Start a project</Button>
+      {/* SECTION 9: MEDIA BANNER & STATS INTERSTITIAL */}
+      <section className="section interstitial-section" id="reach">
+        {/* Top Visual Interstitial: Wide panoramic landscape image of an outdoor villa swimming pool illuminated at twilight */}
+        <div className="interstitial-media-banner">
+          <img
+            src="https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=1800&q=85"
+            alt="Outdoor villa swimming pool illuminated at twilight"
+            className="interstitial-media-img"
+          />
+          <div className="interstitial-media-scrim" />
+          <div className="interstitial-overlaid-badge">
+            <a href="#contact" className="interstitial-contact-btn">
+              <span>Contact Now</span>
+              <ArrowUpRight size={14} className="anchor-arrow" />
+            </a>
+          </div>
         </div>
-        <div className="stats">
-          <div>
-            <b>3.4M</b>
-            <small>Audience reached across launches</small>
-          </div>
-          <div>
-            <b>27</b>
-            <small>Countries we've worked in</small>
-          </div>
+
+        {/* Bottom Numerical Stats Row */}
+        <SectionIndicatorRow index="07" name="Stats" />
+
+        <div className="stats-split-grid">
+          <Reveal className="stats-col left-col">
+            <span className="stats-giant-digits">2.06M</span>
+            <span className="stats-descriptor-label">Global Impressions</span>
+          </Reveal>
+          <Reveal className="stats-col right-col">
+            <span className="stats-giant-digits">160K</span>
+            <span className="stats-descriptor-label">Community Reach</span>
+          </Reveal>
         </div>
       </section>
 
-      {/* FAQ Section */}
-      <section className="section" id="faq">
-        <SectionIndicatorRow index="08" name="Common Questions" />
-        <div className="faq-grid">
-          <Reveal>
-            <div className="showreel">
-              <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=700&q=80" alt="Showreel" />
-              <span><Play size={14} /> Showreel</span>
+      {/* SECTION 10: FAQ (LIGHT THEME) */}
+      <section className="section faq-section" id="faq">
+        {/* Section Meta Header: ( 08 ) | (Frequently Asked Questions) | (c) 2025 */}
+        <SectionIndicatorRow index="08" name="Frequently Asked Questions" />
+
+        <div className="faq-split-grid">
+          {/* Left Column (Reel Preview): Video card with rounded corners (rounded-xl overflow-hidden aspect-[4/3]). Woman with voluminous red curly hair looking toward camera. Bottom Overlay Bar: Label ▶ Play on left, Showreel on right. */}
+          <Reveal className="faq-reel-col">
+            <div className="reel-card">
+              <img
+                src="https://images.unsplash.com/photo-1589571894960-20bbe2828d0a?w=1000&q=80"
+                alt="Woman with voluminous red curly hair looking toward camera"
+                className="reel-image"
+                loading="lazy"
+              />
+              <div className="reel-overlay-bar">
+                <span className="reel-label-left">
+                  <Play size={12} fill="currentColor" />
+                  <span>Play</span>
+                </span>
+                <span className="reel-label-right">Showreel</span>
+              </div>
             </div>
           </Reveal>
-          <div>
+
+          {/* Right Column (5-Item Accordion): Five horizontal rows bounded by 1px solid rgba(0,0,0,0.1). Clicking toggles smooth height expansion (auto), while trailing + icon rotates 45deg to form an × */}
+          <Reveal className="faq-accordion">
             {FAQS.map(([q, a], i) => (
-              <div className={`faq ${faqOpen === i ? 'open' : ''}`} key={q}>
-                <button onClick={() => setFaqOpen(faqOpen === i ? -1 : i)}>
-                  {q}
-                  <Plus size={18} />
+              <div className={`faq-row ${faqOpen === i ? 'open' : ''}`} key={q}>
+                <button
+                  className="faq-question-btn"
+                  onClick={() => setFaqOpen(faqOpen === i ? -1 : i)}
+                  aria-expanded={faqOpen === i}
+                >
+                  <span className="faq-question-text">{q}</span>
+                  <Plus size={18} className="faq-toggle-icon" />
                 </button>
-                <p>{a}</p>
+                <div className="faq-answer-collapse">
+                  <p className="faq-answer-text">{a}</p>
+                </div>
               </div>
             ))}
-          </div>
+          </Reveal>
         </div>
       </section>
 
-      {/* Contact / Footer */}
-      <footer className="dark section has-reg-marks" id="contact">
-        <RegistrationMarks />
+      {/* SECTION 11: MEGA FOOTER (DARK THEME) */}
+      <footer className="dark section mega-footer has-reg-marks" id="contact">
+        <RegistrationMarks showCenter={false} />
+        {/* Section Meta Header: ( 09 ) | (Contact) | (c) 2025 */}
         <SectionIndicatorRow index="09" name="Contact" />
-        <div className="footer-top">
+
+        {/* Top Grid */}
+        <div className="footer-mega-top">
+          {/* Left Column */}
           <Reveal>
-            <small>Let's work together</small>
-            <a href="mailto:hello@fuelbrand.co">hello@fuelbrand.co</a>
-            <Button href="#contact">Start a project</Button>
+            <h3 className="footer-eyebrow">Let's work together</h3>
+            <a href="mailto:sayhi@fuelstudio.com" className="footer-massive-email">
+              sayhi@fuelstudio.com
+            </a>
+            <a href="mailto:sayhi@fuelstudio.com" className="footer-contact-btn">
+              <span>Contact Now</span>
+              <ArrowUpRight size={14} className="anchor-arrow" />
+            </a>
           </Reveal>
-          <nav>
-            <a href="#home">Home <sup>01</sup></a>
-            <a href="#portfolio">Portfolio <sup>02</sup></a>
-            <a href="#about">About <sup>03</sup></a>
-            <a href="#contact">Contact <sup>04</sup></a>
-          </nav>
+
+          {/* Right Column (Nav Stack) */}
+          <Reveal>
+            <nav className="footer-nav-stack" aria-label="Footer Navigation">
+              <a href="#home" className="footer-nav-row">
+                <span className="footer-nav-label">Home</span>
+                <span className="footer-nav-leader" aria-hidden="true" />
+                <span className="footer-nav-num">01</span>
+              </a>
+              <a href="#portfolio" className="footer-nav-row">
+                <span className="footer-nav-label">Portfolio</span>
+                <span className="footer-nav-leader" aria-hidden="true" />
+                <span className="footer-nav-num">02</span>
+              </a>
+              <a href="#about" className="footer-nav-row">
+                <span className="footer-nav-label">About</span>
+                <span className="footer-nav-leader" aria-hidden="true" />
+                <span className="footer-nav-num">03</span>
+              </a>
+              <a href="#contact" className="footer-nav-row">
+                <span className="footer-nav-label">Contact</span>
+                <span className="footer-nav-leader" aria-hidden="true" />
+                <span className="footer-nav-num">04</span>
+              </a>
+            </nav>
+          </Reveal>
         </div>
-        <div className="footer-wordmark">FUEL®</div>
-        <div className="footer-bottom">
-          <span>© 2025 FUEL® Studio</span>
-          <span>Designed &amp; built in-house</span>
+
+        {/* Mid-Divider Crosshairs: Horizontal hairline divide punctuated by four equidistant + register crosshairs */}
+        <div className="footer-mid-crosshairs" aria-hidden="true">
+          <span>+</span>
+          <span>+</span>
+          <span>+</span>
+          <span>+</span>
+        </div>
+
+        {/* Bottom Brand Anchor: Full-bleed massive brutalist lettering across baseline: FUEL X, docked directly above on right edge: (c) 2025 */}
+        <div className="footer-bottom-brand-wrap">
+          <div className="footer-copyright-dock">
+            <span>(c) 2025</span>
+          </div>
+          <div className="footer-brutalist-wordmark">
+            FUEL X
+          </div>
         </div>
       </footer>
     </div>
