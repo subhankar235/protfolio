@@ -2,8 +2,8 @@
 
 :root {
   /* Surface Tokens */
-  --bg-dark: #080808;
-  --bg-dark-elevated: #111111;
+  --bg-dark: #000000;
+  --bg-dark-elevated: #0a0a0a;
   --bg-light: #ffffff;
   --bg-light-subtle: #f4f4f5;
 
@@ -14,7 +14,7 @@
   --text-light-secondary: #52525b;
 
   /* Graphic Accents */
-  --accent-color: #ff4500;
+  --accent-color: #e85011;
   --border-light: rgba(0, 0, 0, 0.08);
   --border-dark: rgba(255, 255, 255, 0.12);
   --hairline: 1px solid var(--border-light);
@@ -237,6 +237,30 @@ button {
   opacity: 0.85;
 }
 
+/* Header Wordmark: 2x2 square tile grid (two staggered orange/white blocks) */
+.logo-grid-icon {
+  display: grid;
+  grid-template-columns: repeat(2, 6px);
+  grid-template-rows: repeat(2, 6px);
+  gap: 2px;
+  margin-right: 7px;
+  flex-shrink: 0;
+}
+
+.logo-grid-icon .tile {
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+}
+
+.logo-grid-icon .tile-orange {
+  background-color: #e85011;
+}
+
+.logo-grid-icon .tile-white {
+  background-color: #ffffff;
+}
+
 /* Center: Pill Nav Container */
 .dock-pill-nav {
   pointer-events: auto;
@@ -439,7 +463,7 @@ button {
   height: 100vh;
   min-height: 100vh;
   width: 100%;
-  background-color: #080808;
+  background-color: #000000;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -480,9 +504,8 @@ button {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 74% 28%, rgba(255, 69, 0, 0.45) 0%, rgba(220, 20, 60, 0.25) 32%, transparent 68%),
-    linear-gradient(to right, rgba(8, 8, 8, 0.42) 0%, rgba(8, 8, 8, 0.18) 38%, transparent 68%),
-    linear-gradient(to top, rgba(8, 8, 8, 0.65) 0%, transparent 25%);
+    linear-gradient(to right, rgba(8, 8, 8, 0.35) 0%, rgba(8, 8, 8, 0.12) 36%, transparent 65%),
+    linear-gradient(to top, rgba(8, 8, 8, 0.55) 0%, transparent 22%);
   pointer-events: none;
   z-index: 2;
 }
@@ -539,12 +562,17 @@ button {
   border-color: #ffffff;
 }
 
-.hero-pitch-cta .anchor-arrow {
+.hero-pitch-cta .anchor-arrow,
+.hero-pitch-cta .bracket-arrow {
   margin-left: 8px;
+  font-size: 15px;
+  line-height: 1;
+  font-family: monospace, sans-serif;
   transition: transform 0.2s ease;
 }
 
-.hero-pitch-cta:hover .anchor-arrow {
+.hero-pitch-cta:hover .anchor-arrow,
+.hero-pitch-cta:hover .bracket-arrow {
   transform: translate(2px, -2px);
 }
 
@@ -606,7 +634,7 @@ button {
 }
 
 .hero-meta-index .accent-slash {
-  color: #ff4500;
+  color: #e85011;
   font-weight: 700;
   margin: 0 1px;
 }
@@ -626,13 +654,48 @@ button {
 .hero-meta-bar .orange-square {
   width: 6px;
   height: 6px;
-  background-color: #ff4500;
+  background-color: #e85011;
   display: inline-block;
   flex-shrink: 0;
 }
 
-.hero-meta-bar .pipe-sep {
-  opacity: 0.4;
+/* Soundwave / Vertical frequency bar equalizer (||||||||||||) */
+.soundwave-visualizer {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 12px;
+  vertical-align: middle;
+  padding: 0 2px;
+  user-select: none;
+}
+
+.soundwave-visualizer .bar {
+  display: inline-block;
+  width: 1.5px;
+  background: #ffffff;
+  opacity: 0.7;
+  border-radius: 1px;
+  animation: soundwave-pulse 1.3s ease-in-out infinite alternate;
+}
+
+.soundwave-visualizer .bar:nth-child(1) { height: 4px; animation-delay: 0.0s; }
+.soundwave-visualizer .bar:nth-child(2) { height: 7px; animation-delay: 0.18s; }
+.soundwave-visualizer .bar:nth-child(3) { height: 11px; animation-delay: 0.35s; }
+.soundwave-visualizer .bar:nth-child(4) { height: 6px; animation-delay: 0.12s; }
+.soundwave-visualizer .bar:nth-child(5) { height: 10px; animation-delay: 0.45s; }
+.soundwave-visualizer .bar:nth-child(6) { height: 12px; animation-delay: 0.28s; }
+.soundwave-visualizer .bar:nth-child(7) { height: 8px; animation-delay: 0.4s; }
+.soundwave-visualizer .bar:nth-child(8) { height: 11px; animation-delay: 0.08s; }
+.soundwave-visualizer .bar:nth-child(9) { height: 5px; animation-delay: 0.22s; }
+.soundwave-visualizer .bar:nth-child(10) { height: 9px; animation-delay: 0.5s; }
+.soundwave-visualizer .bar:nth-child(11) { height: 7px; animation-delay: 0.15s; }
+.soundwave-visualizer .bar:nth-child(12) { height: 4px; animation-delay: 0.32s; }
+
+@keyframes soundwave-pulse {
+  0% { transform: scaleY(0.4); opacity: 0.35; }
+  50% { transform: scaleY(1.0); opacity: 0.85; }
+  100% { transform: scaleY(0.65); opacity: 0.55; }
 }
 
 /* Base Brand Wordmark: FUEL X */

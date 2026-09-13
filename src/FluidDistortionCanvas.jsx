@@ -1,63 +1,175 @@
 import React, { useEffect, useRef } from 'react'
 
-const VS_SOURCE = `
+// Fullscreen Quad Vertex Shader
+const QUAD_VS = `
 attribute vec2 aPosition;
 varying vec2 vUv;
 
 void main() {
   vUv = (aPosition + 1.0) * 0.5;
-  vUv.y = 1.0 - vUv.y;
   gl_Position = vec4(aPosition, 0.0, 1.0);
 }
 `
 
-const FS_SOURCE = `
+// Ping-Pong Fluid & Ripple Simulation Fragment Shader
+// Solves 2D wave propagation (R: current height, G: previous height)
+// + viscous kinetic velocity flow (B: vx, A: vy)
+const SIM_FS = `
+precision highp float;
+uniform sampler2D uPrevTarget;
+uniform vec2 uTexelSize;
+uniform float uViscosity;
+uniform float uDecay;
+uniform float uAspect;
+uniform float uRadius;
+uniform float uIsFloat;
+uniform int uSplatCount;
+uniform vec2 uPoints[8];
+uniform vec2 uVelocities[8];
+uniform float uStrengths[8];
+varying vec2 vUv;
+
+vec4 readState(vec2 uv) {
+  vec4 val = texture2D(uPrevTarget, clamp(uv, 0.0, 1.0));
+  if (uIsFloat > 0.5) {
+    return val;
+  } else {
+    return (val - vec4(0.5)) * 2.0;
+  }
+}
+
+void main() {
+  vec4 current = readState(vUv);
+  vec4 up    = readState(vUv + vec2(0.0, uTexelSize.y));
+  vec4 down  = readState(vUv - vec2(0.0, uTexelSize.y));
+  vec4 left  = readState(vUv - vec2(uTexelSize.x, 0.0));
+  vec4 right = readState(vUv + vec2(uTexelSize.x, 0.0));
+
+  // 1. Physical 2D wave equation finite difference propagation:
+  // Concentric ripples expand outwards across the surface
+  float neighborHeight = (up.r + down.r + left.r + right.r) * 0.5;
+  float nextHeight = neighborHeight - current.g;
+  nextHeight *= uDecay; // Wave propagation damping (0.982)
+
+  // 2. Viscous kinetic velocity diffusion (dragged fluid stream)
+  vec2 neighborVel = (up.ba + down.ba + left.ba + right.ba) * 0.25;
+  vec2 nextVel = mix(current.ba, neighborVel, uViscosity);
+  nextVel *= 0.94; // Velocity drag factor
+
+  // 3. Splat impulse from touches and cursor sweeps
+  for (int i = 0; i < 8; i++) {
+    if (i >= uSplatCount) break;
+    vec2 p = uPoints[i];
+    vec2 v = uVelocities[i];
+    float s = uStrengths[i];
+    vec2 delta = vUv - p;
+    delta.x *= uAspect;
+    float distSq = dot(delta, delta);
+    float influence = exp(-distSq / (2.0 * uRadius * uRadius));
+
+    // Add wave height splash impulse
+    nextHeight += s * influence;
+
+    // Add directional flow impulse
+    nextVel += v * influence;
+  }
+
+  // Next frame: current height becomes previous height in G channel
+  vec4 result = vec4(nextHeight, current.r, nextVel.x, nextVel.y);
+
+  if (uIsFloat > 0.5) {
+    gl_FragColor = result;
+  } else {
+    gl_FragColor = clamp(result * 0.5 + vec4(0.5), 0.0, 1.0);
+  }
+}
+`
+
+// Display Fragment Shader (Physical Wave Gradient + Viscous Flow + Chromatic Refraction + Caustic Sheen)
+const DISPLAY_FS = `
 precision highp float;
 uniform sampler2D uTexture;
 uniform sampler2D uDisplacement;
 uniform vec2 uResolution;
 uniform vec2 uImageResolution;
+uniform vec2 uTexelSize;
 uniform float uStrength;
+uniform float uTime;
+uniform float uIsFloat;
 varying vec2 vUv;
 
-void main() {
-  vec2 s = uResolution;
-  vec2 i = uImageResolution;
-  float rs = s.x / s.y;
-  float ri = i.x / i.y;
-  vec2 newUv = vUv;
-  if (rs > ri) {
-    newUv.y = (vUv.y - 0.5) * (ri / rs) + 0.5;
+vec2 getCoverUv(vec2 uv) {
+  float screenAspect = uResolution.x / uResolution.y;
+  float imgAspect = uImageResolution.x / uImageResolution.y;
+  vec2 resUv = uv;
+  if (screenAspect > imgAspect) {
+    resUv.y = (uv.y - 0.5) * (imgAspect / screenAspect) + 0.5;
   } else {
-    newUv.x = (vUv.x - 0.5) * (rs / ri) + 0.5;
+    resUv.x = (uv.x - 0.5) * (screenAspect / imgAspect) + 0.5;
+  }
+  return resUv;
+}
+
+vec4 readState(vec2 uv) {
+  vec4 val = texture2D(uDisplacement, clamp(uv, 0.0, 1.0));
+  if (uIsFloat > 0.5) {
+    return val;
+  } else {
+    return (val - vec4(0.5)) * 2.0;
+  }
+}
+
+// Gentle ambient organic idle drift
+vec2 getAmbientIdleFlow(vec2 p, float t) {
+  float wave1 = sin(p.y * 6.5 + t * 0.85) * cos(p.x * 4.5 + t * 0.65);
+  float wave2 = cos(p.x * 7.5 - t * 0.75) * sin(p.y * 5.0 - t * 0.55);
+  float wave3 = sin((p.x + p.y) * 8.0 + t * 1.1) * 0.5;
+  return vec2(wave1 + wave3, wave2 + wave3) * 0.0035;
+}
+
+void main() {
+  vec2 coverUv = getCoverUv(vUv);
+
+  // Surface slope / normal calculation from ripple wave height field
+  float hL = readState(vUv - vec2(uTexelSize.x, 0.0)).r;
+  float hR = readState(vUv + vec2(uTexelSize.x, 0.0)).r;
+  float hD = readState(vUv - vec2(0.0, uTexelSize.y)).r;
+  float hU = readState(vUv + vec2(0.0, uTexelSize.y)).r;
+  vec4 centerState = readState(vUv);
+
+  // Surface slope gradient: produces clean, balanced circular wave ripples
+  vec2 waveGradient = vec2(hR - hL, hU - hD);
+
+  // Directional flow velocity from touch movements
+  vec2 flowVelocity = centerState.ba;
+
+  // Balanced fluid displacement: silky smooth wave rings and gentle flow
+  vec2 liquidDisp = waveGradient * 1.05 + flowVelocity * 0.42;
+  vec2 ambientFlow = getAmbientIdleFlow(coverUv, uTime);
+  vec2 totalDisplacement = liquidDisp + ambientFlow;
+
+  float strength = uStrength;
+
+  // Separate RGB channels across displacement vector for chromatic refraction (1.08, 1.00, 0.92)
+  vec2 redOffset   = clamp(coverUv + totalDisplacement * (strength * 1.08), 0.0, 1.0);
+  vec2 greenOffset = clamp(coverUv + totalDisplacement * (strength * 1.00), 0.0, 1.0);
+  vec2 blueOffset  = clamp(coverUv + totalDisplacement * (strength * 0.92), 0.0, 1.0);
+
+  float r = texture2D(uTexture, redOffset).r;
+  float g = texture2D(uTexture, greenOffset).g;
+  float b = texture2D(uTexture, blueOffset).b;
+
+  vec3 color = vec3(r, g, b);
+
+  // Subtle, blended liquid surface specular glint on wave crests
+  float waveSlope = length(waveGradient);
+  if (waveSlope > 0.015) {
+    float crestGlint = pow(clamp(waveSlope * 1.8, 0.0, 1.0), 3.0);
+    vec3 crestColor = mix(vec3(1.0, 0.50, 0.18), vec3(0.0, 0.85, 0.95), clamp(totalDisplacement.x * 2.0 + 0.5, 0.0, 1.0));
+    color += crestColor * (crestGlint * 0.16);
   }
 
-  // Sample displacement velocity from fluid canvas pass (neutral is vec2(0.5, 0.5))
-  vec4 displacement = texture2D(uDisplacement, vUv);
-  vec2 dispVector = (displacement.rg - vec2(0.5, 0.5)) * 2.0;
-
-  // Displace texture UVs according to water velocity vector
-  vec2 distortedUv = clamp(newUv + dispVector * uStrength, 0.0, 1.0);
-
-  // Sample the background portrait
-  vec4 color = texture2D(uTexture, distortedUv);
-
-  // Dramatic noir/crimson contrast matching hero design
-  color.rgb = (color.rgb - 0.5) * 1.25 + 0.5;
-  color.rgb *= 0.65;
-  float gray = dot(color.rgb, vec3(0.299, 0.587, 0.114));
-  color.rgb = mix(color.rgb, vec3(gray), 0.08);
-
-  // Tactile water surface liquid refraction & caustic ripple wave glow
-  // Ensures water ripples are vividly visible across the entire canvas (including shadows and left side)
-  float dispIntensity = length(dispVector);
-  if (dispIntensity > 0.004) {
-    vec3 waterGlow = vec3(1.0, 0.45, 0.18) * (dispIntensity * 0.45);
-    vec3 waveHighlight = vec3(0.35, 0.65, 0.95) * (abs(dispVector.x - dispVector.y) * 0.35);
-    color.rgb += waterGlow + waveHighlight;
-  }
-
-  gl_FragColor = color;
+  gl_FragColor = vec4(color, 1.0);
 }
 `
 
@@ -66,7 +178,7 @@ function createShader(gl, type, source) {
   gl.shaderSource(shader, source)
   gl.compileShader(shader)
   if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-    console.error('Shader compilation error:', gl.getShaderInfoLog(shader))
+    console.error('Shader compilation failed:', gl.getShaderInfoLog(shader))
     gl.deleteShader(shader)
     return null
   }
@@ -83,16 +195,118 @@ function createProgram(gl, vsSource, fsSource) {
   gl.attachShader(program, fs)
   gl.linkProgram(program)
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    console.error('Program link error:', gl.getProgramInfoLog(program))
+    console.error('Program link failed:', gl.getProgramInfoLog(program))
     gl.deleteProgram(program)
     return null
   }
   return program
 }
 
+/**
+ * Pre-processes the editorial portrait image with the exact FUEL X chromatic palette:
+ * - Pure pitch background / silhouette: #000000
+ * - Deep crimson shadows / vignette: #3B0502 to #780C05 / #550803
+ * - Saturated fiery amber/orange skin lighting: #E85011 to #FF5A1F
+ * - Subtle electric cyan accent: #00D2D3 along the right facial cheek/jawbone contour line
+ */
+function prepareEditorialTexture(img) {
+  const canvas = document.createElement('canvas')
+  const width = img.naturalWidth || 1800
+  const height = img.naturalHeight || 1200
+  canvas.width = width
+  canvas.height = height
+  const ctx = canvas.getContext('2d')
+
+  // 1. Fill base with pure pitch black #000000
+  ctx.fillStyle = '#000000'
+  ctx.fillRect(0, 0, width, height)
+
+  // 2. Draw portrait subject
+  ctx.drawImage(img, 0, 0, width, height)
+
+  try {
+    const imgData = ctx.getImageData(0, 0, width, height)
+    const data = imgData.data
+
+    for (let i = 0; i < data.length; i += 4) {
+      let r = data[i] / 255
+      let g = data[i + 1] / 255
+      let b = data[i + 2] / 255
+
+      // Relative luminance
+      const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+      // A. Pure Pitch Background / Silhouette (#000000)
+      if (lum < 0.22) {
+        const t = Math.pow(lum / 0.22, 2.5)
+        // Deep crimson shadow (#3B0502: 59, 5, 2)
+        r = 0.23 * t
+        g = 0.02 * t
+        b = 0.01 * t
+      } else if (lum < 0.45) {
+        // B. Deep Crimson Vignette (#550803 to #780C05)
+        const t = (lum - 0.22) / 0.23
+        r = 0.23 + (0.47 - 0.23) * t
+        g = 0.02 + (0.05 - 0.02) * t
+        b = 0.01 + (0.02 - 0.01) * t
+      } else {
+        // C. Vivid Fiery Amber / Orange (#E85011 to #FF5A1F)
+        const t = Math.min(1.0, Math.pow((lum - 0.45) / 0.55, 1.15))
+        r = 0.47 + (1.0 - 0.47) * t
+        g = 0.05 + (0.35 - 0.05) * t
+        b = 0.02 + (0.12 - 0.02) * t
+      }
+
+      data[i] = Math.round(Math.min(255, r * 255))
+      data[i + 1] = Math.round(Math.min(255, g * 255))
+      data[i + 2] = Math.round(Math.min(255, b * 255))
+    }
+    ctx.putImageData(imgData, 0, 0)
+
+    // 3. Key Backlight & Rim Lighting (#E85011 / #FF5A1F bleeding into deep crimson #550803)
+    const rimGrad = ctx.createRadialGradient(
+      width * 0.74, height * 0.30, width * 0.05,
+      width * 0.74, height * 0.30, width * 0.72
+    )
+    rimGrad.addColorStop(0.0, 'rgba(255, 90, 31, 0.55)')   // #FF5A1F
+    rimGrad.addColorStop(0.28, 'rgba(232, 80, 17, 0.40)')  // #E85011
+    rimGrad.addColorStop(0.55, 'rgba(85, 8, 3, 0.25)')     // #550803
+    rimGrad.addColorStop(0.80, 'rgba(59, 5, 2, 0.12)')     // #3B0502
+    rimGrad.addColorStop(1.0, 'rgba(0, 0, 0, 0.0)')
+
+    ctx.globalCompositeOperation = 'screen'
+    ctx.fillStyle = rimGrad
+    ctx.fillRect(0, 0, width, height)
+
+    // 4. Subtle Electric Cyan Accent (#00D2D3) along the right facial cheek/jawbone contour line
+    ctx.save()
+    ctx.lineWidth = Math.max(2.5, width * 0.0022)
+    ctx.strokeStyle = '#00d2d3'
+    ctx.shadowColor = '#00d2d3'
+    ctx.shadowBlur = Math.max(12, width * 0.012)
+    ctx.globalAlpha = 0.85
+    ctx.beginPath()
+    ctx.ellipse(
+      width * 0.69,
+      height * 0.38,
+      width * 0.12,
+      height * 0.22,
+      Math.PI / 7,
+      -Math.PI / 3,
+      Math.PI / 3
+    )
+    ctx.stroke()
+    ctx.restore()
+  } catch (err) {
+    console.warn('Canvas pixel processing skipped due to CORS, rendering image directly', err)
+  }
+
+  return canvas
+}
+
 export default function FluidDistortionCanvas({
   imageUrl = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=1800&q=85',
-  strength = 0.055,
+  strength = 0.045,
   className = '',
 }) {
   const canvasRef = useRef(null)
@@ -101,20 +315,48 @@ export default function FluidDistortionCanvas({
     const canvas = canvasRef.current
     if (!canvas) return
 
-    const gl = canvas.getContext('webgl', { alpha: false, antialias: true }) || canvas.getContext('experimental-webgl')
+    // Initialize WebGL2 context or fallback to WebGL1
+    let gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' })
+    const isWebGL2 = !!gl
     if (!gl) {
-      console.warn('WebGL not supported for fluid distortion, falling back to static CSS.')
+      gl = canvas.getContext('webgl', { alpha: false, antialias: false }) || canvas.getContext('experimental-webgl')
+    }
+
+    if (!gl) {
+      console.warn('WebGL not supported for fluid distortion.')
       return
     }
 
-    const program = createProgram(gl, VS_SOURCE, FS_SOURCE)
-    if (!program) return
+    // Determine floating point render target support
+    let isFloat = false
+    let floatType = gl.UNSIGNED_BYTE
+    let internalFormat = gl.RGBA
 
-    gl.useProgram(program)
+    if (isWebGL2) {
+      const extFloat = gl.getExtension('EXT_color_buffer_float')
+      if (extFloat) {
+        isFloat = true
+        floatType = gl.HALF_FLOAT
+        internalFormat = gl.RGBA16F
+      }
+    } else {
+      const extHalf = gl.getExtension('OES_texture_half_float')
+      const extHalfLinear = gl.getExtension('OES_texture_half_float_linear')
+      if (extHalf && extHalfLinear) {
+        isFloat = true
+        floatType = extHalf.HALF_FLOAT_OES
+        internalFormat = gl.RGBA
+      }
+    }
 
-    // Full screen quad buffer
-    const positionBuffer = gl.createBuffer()
-    gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer)
+    // Compile programs
+    const simProgram = createProgram(gl, QUAD_VS, SIM_FS)
+    const displayProgram = createProgram(gl, QUAD_VS, DISPLAY_FS)
+    if (!simProgram || !displayProgram) return
+
+    // Fullscreen quad buffer
+    const quadBuffer = gl.createBuffer()
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuffer)
     gl.bufferData(
       gl.ARRAY_BUFFER,
       new Float32Array([
@@ -128,34 +370,48 @@ export default function FluidDistortionCanvas({
       gl.STATIC_DRAW
     )
 
-    const aPosition = gl.getAttribLocation(program, 'aPosition')
-    gl.enableVertexAttribArray(aPosition)
-    gl.vertexAttribPointer(aPosition, 2, gl.FLOAT, false, 0, 0)
+    // Setup ping-pong simulation render targets
+    const SIM_RES = 256
+    function createRenderTarget() {
+      const texture = gl.createTexture()
+      gl.bindTexture(gl.TEXTURE_2D, texture)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
 
-    const uTextureLoc = gl.getUniformLocation(program, 'uTexture')
-    const uDisplacementLoc = gl.getUniformLocation(program, 'uDisplacement')
-    const uResolutionLoc = gl.getUniformLocation(program, 'uResolution')
-    const uImageResolutionLoc = gl.getUniformLocation(program, 'uImageResolution')
-    const uStrengthLoc = gl.getUniformLocation(program, 'uStrength')
+      if (isFloat) {
+        gl.texImage2D(gl.TEXTURE_2D, 0, internalFormat, SIM_RES, SIM_RES, 0, gl.RGBA, floatType, null)
+      } else {
+        const neutralData = new Uint8Array(SIM_RES * SIM_RES * 4)
+        neutralData.fill(128)
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, SIM_RES, SIM_RES, 0, gl.RGBA, gl.UNSIGNED_BYTE, neutralData)
+      }
 
-    gl.uniform1i(uTextureLoc, 0)
-    gl.uniform1i(uDisplacementLoc, 1)
-    gl.uniform1f(uStrengthLoc, strength)
+      const fbo = gl.createFramebuffer()
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo)
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0)
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null)
 
-    // Setup base image texture
+      return { texture, fbo }
+    }
+
+    let targetA = createRenderTarget()
+    let targetB = createRenderTarget()
+
+    // Setup base image texture (underlying editorial portrait)
+    let imgNaturalWidth = 1800
+    let imgNaturalHeight = 1200
     const imageTexture = gl.createTexture()
-    gl.activeTexture(gl.TEXTURE0)
     gl.bindTexture(gl.TEXTURE_2D, imageTexture)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
 
-    // Placeholder 1x1 dark pixel while image loads
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([8, 8, 8, 255]))
-
-    let imgNaturalWidth = 1800
-    let imgNaturalHeight = 1200
+    // Pure black placeholder
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]))
 
     const img = new Image()
     img.crossOrigin = 'anonymous'
@@ -163,48 +419,19 @@ export default function FluidDistortionCanvas({
     img.onload = () => {
       imgNaturalWidth = img.naturalWidth || 1800
       imgNaturalHeight = img.naturalHeight || 1200
-      gl.activeTexture(gl.TEXTURE0)
+      const gradedCanvas = prepareEditorialTexture(img)
       gl.bindTexture(gl.TEXTURE_2D, imageTexture)
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img)
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, gradedCanvas)
     }
 
-    // Setup offscreen 2D displacement canvas for fluid simulation
-    const DISP_SIZE = 256
-    const dispCanvas = document.createElement('canvas')
-    dispCanvas.width = DISP_SIZE
-    dispCanvas.height = DISP_SIZE
-    const dispCtx = dispCanvas.getContext('2d')
-    dispCtx.fillStyle = 'rgb(128, 128, 128)'
-    dispCtx.fillRect(0, 0, DISP_SIZE, DISP_SIZE)
+    // Pointer velocity tracking & fluid splat queue
+    const splatQueue = []
+    let prevPointer = { x: 0, y: 0, active: false }
 
-    const dispTexture = gl.createTexture()
-    gl.activeTexture(gl.TEXTURE1)
-    gl.bindTexture(gl.TEXTURE_2D, dispTexture)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, dispCanvas)
-
-    // Fluid dynamics state
-    const ripples = []
-    let lastPointer = { x: 0, y: 0, time: 0, active: false }
-
-    const addRipple = (x, y, vx = 0.5, vy = 0.5, power = 1.0) => {
-      const speed = Math.sqrt(vx * vx + vy * vy)
-      const clampedSpeed = Math.min(speed, 60)
-      ripples.push({
-        x: x * DISP_SIZE,
-        y: y * DISP_SIZE,
-        vx: (vx / (speed || 1)),
-        vy: (vy / (speed || 1)),
-        radius: 4,
-        maxRadius: Math.max(38, Math.min(100, clampedSpeed * 3.6 * power)),
-        strength: Math.min(1.0, (0.5 + clampedSpeed * 0.035) * power),
-        age: 0,
-      })
-      if (ripples.length > 50) {
-        ripples.shift()
+    const addSplat = (x, y, vx, vy, strength = 0.7) => {
+      splatQueue.push({ x, y, vx, vy, strength })
+      if (splatQueue.length > 8) {
+        splatQueue.shift()
       }
     }
 
@@ -213,133 +440,187 @@ export default function FluidDistortionCanvas({
       if (rect.width === 0 || rect.height === 0) return
 
       const nx = (clientX - rect.left) / rect.width
-      const ny = (clientY - rect.top) / rect.height
+      const ny = 1.0 - (clientY - rect.top) / rect.height
 
       if (nx < 0 || nx > 1 || ny < 0 || ny > 1) return
 
-      const now = performance.now()
       if (isDown) {
-        // Immediate splash ripples when tapping/clicking anywhere on the screen
-        addRipple(nx, ny, 1.0, 0.8, 1.4)
-        addRipple(nx, ny, -0.8, -1.0, 1.1)
-        lastPointer = { x: clientX, y: clientY, time: now, active: true }
+        // Balanced tactile splash on tap/press: creates clean, graceful circular ripple rings
+        addSplat(nx, ny, 0.0, 0.0, 0.50)
+        prevPointer = { x: nx, y: ny, active: true }
         return
       }
 
-      if (lastPointer.active) {
-        const dx = clientX - lastPointer.x
-        const dy = clientY - lastPointer.y
-        const dist = Math.sqrt(dx * dx + dy * dy)
-        const dt = Math.max(now - lastPointer.time, 1)
+      if (prevPointer.active) {
+        // Calculate velocity vector of touch or cursor movement with balanced scaling
+        const dx = nx - prevPointer.x
+        const dy = ny - prevPointer.y
+        const speed = Math.sqrt(dx * dx + dy * dy)
 
-        // Threshold so we spawn fluid points smoothly
-        if (dist > 4 || dt > 45) {
-          const vx = (dx / dt) * 18
-          const vy = (dy / dt) * 18
-          addRipple(nx, ny, vx, vy)
+        if (speed > 0.0003) {
+          const vx = dx * 2.2
+          const vy = dy * 2.2
+          // Smooth wave crest + viscous liquid drag (balanced amplitude)
+          const strength = Math.min(0.38, 0.10 + speed * 2.2)
+          addSplat(nx, ny, vx, vy, strength)
         }
       } else {
-        addRipple(nx, ny, 0.8, 0.8, 1.0)
+        addSplat(nx, ny, 0.0, 0.0, 0.20)
       }
 
-      lastPointer = { x: clientX, y: clientY, time: now, active: true }
+      prevPointer = { x: nx, y: ny, active: true }
     }
 
-    const onPointerDown = (e) => {
-      handlePointer(e.clientX, e.clientY, true)
-    }
+    const onPointerDown = (e) => handlePointer(e.clientX, e.clientY, true)
+    const onPointerMove = (e) => handlePointer(e.clientX, e.clientY, false)
 
-    const onPointerMove = (e) => {
-      handlePointer(e.clientX, e.clientY, false)
-    }
-
+    // Comprehensive mobile touch listeners supporting multi-touch
     const onTouchStart = (e) => {
-      if (e.touches.length > 0) {
-        handlePointer(e.touches[0].clientX, e.touches[0].clientY, true)
+      for (let i = 0; i < e.touches.length; i++) {
+        handlePointer(e.touches[i].clientX, e.touches[i].clientY, true)
       }
     }
-
     const onTouchMove = (e) => {
-      if (e.touches.length > 0) {
-        handlePointer(e.touches[0].clientX, e.touches[0].clientY, false)
+      for (let i = 0; i < e.touches.length; i++) {
+        handlePointer(e.touches[i].clientX, e.touches[i].clientY, false)
       }
     }
-
     const onPointerLeave = () => {
-      lastPointer.active = false
+      prevPointer.active = false
     }
 
-    // Attach listeners to window and canvas to capture smooth sweeps and taps across the entire hero
     window.addEventListener('pointerdown', onPointerDown, { passive: true })
     window.addEventListener('pointermove', onPointerMove, { passive: true })
     window.addEventListener('touchstart', onTouchStart, { passive: true })
     window.addEventListener('touchmove', onTouchMove, { passive: true })
     canvas.addEventListener('pointerleave', onPointerLeave)
 
-    // Handle canvas resizing
-    let width = 0
-    let height = 0
+    // Window resize handler
+    let canvasWidth = 0
+    let canvasHeight = 0
     const handleResize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
       const rect = canvas.getBoundingClientRect()
       const newWidth = Math.floor(rect.width * dpr)
       const newHeight = Math.floor(rect.height * dpr)
 
-      if (width !== newWidth || height !== newHeight) {
-        width = newWidth
-        height = newHeight
-        canvas.width = width
-        canvas.height = height
-        gl.viewport(0, 0, width, height)
+      if (canvasWidth !== newWidth || canvasHeight !== newHeight) {
+        canvasWidth = newWidth
+        canvasHeight = newHeight
+        canvas.width = canvasWidth
+        canvas.height = canvasHeight
       }
     }
 
     handleResize()
     window.addEventListener('resize', handleResize)
 
-    // Simulation & Render Loop
+    // Simulation uniform locations
+    const simAttribPos = gl.getAttribLocation(simProgram, 'aPosition')
+    const uPrevTargetLoc = gl.getUniformLocation(simProgram, 'uPrevTarget')
+    const uTexelSizeLoc = gl.getUniformLocation(simProgram, 'uTexelSize')
+    const uViscosityLoc = gl.getUniformLocation(simProgram, 'uViscosity')
+    const uDecayLoc = gl.getUniformLocation(simProgram, 'uDecay')
+    const uAspectLoc = gl.getUniformLocation(simProgram, 'uAspect')
+    const uRadiusLoc = gl.getUniformLocation(simProgram, 'uRadius')
+    const uIsFloatSimLoc = gl.getUniformLocation(simProgram, 'uIsFloat')
+    const uSplatCountLoc = gl.getUniformLocation(simProgram, 'uSplatCount')
+    const uPointsLoc = gl.getUniformLocation(simProgram, 'uPoints')
+    const uVelocitiesLoc = gl.getUniformLocation(simProgram, 'uVelocities')
+    const uStrengthsLoc = gl.getUniformLocation(simProgram, 'uStrengths')
+
+    // Display uniform locations
+    const displayAttribPos = gl.getAttribLocation(displayProgram, 'aPosition')
+    const uTextureLoc = gl.getUniformLocation(displayProgram, 'uTexture')
+    const uDisplacementLoc = gl.getUniformLocation(displayProgram, 'uDisplacement')
+    const uResolutionLoc = gl.getUniformLocation(displayProgram, 'uResolution')
+    const uImageResolutionLoc = gl.getUniformLocation(displayProgram, 'uImageResolution')
+    const uTexelSizeLocDisp = gl.getUniformLocation(displayProgram, 'uTexelSize')
+    const uStrengthLoc = gl.getUniformLocation(displayProgram, 'uStrength')
+    const uTimeLoc = gl.getUniformLocation(displayProgram, 'uTime')
+    const uIsFloatDispLoc = gl.getUniformLocation(displayProgram, 'uIsFloat')
+
+    // Main animation loop
     let animId
+    const pointsArray = new Float32Array(16)
+    const velocitiesArray = new Float32Array(16)
+    const strengthsArray = new Float32Array(8)
+    const startTime = performance.now()
+
     const render = () => {
-      // 1. Fluid viscous damping decay on displacement canvas
-      // Dissipates trails smoothly over ~600ms to 900ms via viscous fluid drag (decaying factor)
-      dispCtx.fillStyle = 'rgba(128, 128, 128, 0.08)'
-      dispCtx.fillRect(0, 0, DISP_SIZE, DISP_SIZE)
+      const now = performance.now()
+      const elapsedSeconds = (now - startTime) * 0.001
 
-      // 2. Propagate and render fluid ripples
-      for (let i = ripples.length - 1; i >= 0; i--) {
-        const r = ripples[i]
-        r.age++
-        r.radius += 2.2
-        r.strength *= 0.94 // Viscous damping decay
+      // 1. Fluid Simulation Pass into offscreen ping-pong buffer
+      const splatCount = Math.min(splatQueue.length, 8)
+      for (let i = 0; i < splatCount; i++) {
+        const item = splatQueue[i]
+        pointsArray[i * 2] = item.x
+        pointsArray[i * 2 + 1] = item.y
+        velocitiesArray[i * 2] = item.vx
+        velocitiesArray[i * 2 + 1] = item.vy
+        strengthsArray[i] = item.strength || 0.7
+      }
+      splatQueue.length = 0 // Consume queued splats
 
-        if (r.strength < 0.015 || r.radius > r.maxRadius) {
-          ripples.splice(i, 1)
-          continue
-        }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, targetB.fbo)
+      gl.viewport(0, 0, SIM_RES, SIM_RES)
+      gl.useProgram(simProgram)
 
-        // Draw radial wave ripple with directional fluid velocity vectors in R & G
-        const rColor = Math.min(255, Math.max(0, Math.round(128 + r.vx * r.strength * 110)))
-        const gColor = Math.min(255, Math.max(0, Math.round(128 + r.vy * r.strength * 110)))
+      gl.bindBuffer(gl.ARRAY_BUFFER, quadBuffer)
+      gl.enableVertexAttribArray(simAttribPos)
+      gl.vertexAttribPointer(simAttribPos, 2, gl.FLOAT, false, 0, 0)
 
-        const grad = dispCtx.createRadialGradient(r.x, r.y, Math.max(0, r.radius - 8), r.x, r.y, r.radius + 6)
-        grad.addColorStop(0, 'rgba(128, 128, 128, 0)')
-        grad.addColorStop(0.5, `rgba(${rColor}, ${gColor}, 128, ${r.strength * 0.85})`)
-        grad.addColorStop(1, 'rgba(128, 128, 128, 0)')
+      gl.activeTexture(gl.TEXTURE0)
+      gl.bindTexture(gl.TEXTURE_2D, targetA.texture)
+      gl.uniform1i(uPrevTargetLoc, 0)
 
-        dispCtx.fillStyle = grad
-        dispCtx.beginPath()
-        dispCtx.arc(r.x, r.y, r.radius + 8, 0, Math.PI * 2)
-        dispCtx.fill()
+      gl.uniform2f(uTexelSizeLoc, 1.0 / SIM_RES, 1.0 / SIM_RES)
+      gl.uniform1f(uViscosityLoc, 0.22) // Viscous fluid diffusion
+      gl.uniform1f(uDecayLoc, 0.965)    // Balanced wave damping factor (dissipates naturally ~650ms-800ms)
+      gl.uniform1f(uAspectLoc, canvasWidth / (canvasHeight || 1))
+      gl.uniform1f(uRadiusLoc, 0.040)   // Smooth, natural ripple packet radius
+      gl.uniform1f(uIsFloatSimLoc, isFloat ? 1.0 : 0.0)
+      gl.uniform1i(uSplatCountLoc, splatCount)
+
+      if (splatCount > 0) {
+        gl.uniform2fv(uPointsLoc, pointsArray)
+        gl.uniform2fv(uVelocitiesLoc, velocitiesArray)
+        gl.uniform1fv(uStrengthsLoc, strengthsArray)
       }
 
-      // 3. Upload updated displacement canvas to WebGL texture
-      gl.activeTexture(gl.TEXTURE1)
-      gl.bindTexture(gl.TEXTURE_2D, dispTexture)
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, dispCanvas)
+      gl.drawArrays(gl.TRIANGLES, 0, 6)
 
-      // 4. Update uniforms and render quad
-      gl.uniform2f(uResolutionLoc, width || 1, height || 1)
+      // Ping-pong swap
+      const temp = targetA
+      targetA = targetB
+      targetB = temp
+
+      // 2. Display Pass (Warp & Chromatic Aberration with Ambient Idle Flow & Specular Sheen)
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+      gl.viewport(0, 0, canvasWidth, canvasHeight)
+      gl.useProgram(displayProgram)
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, quadBuffer)
+      gl.enableVertexAttribArray(displayAttribPos)
+      gl.vertexAttribPointer(displayAttribPos, 2, gl.FLOAT, false, 0, 0)
+
+      // Bind underlying portrait texture to Unit 0
+      gl.activeTexture(gl.TEXTURE0)
+      gl.bindTexture(gl.TEXTURE_2D, imageTexture)
+      gl.uniform1i(uTextureLoc, 0)
+
+      // Bind fluid displacement map from simulation target to Unit 1
+      gl.activeTexture(gl.TEXTURE1)
+      gl.bindTexture(gl.TEXTURE_2D, targetA.texture)
+      gl.uniform1i(uDisplacementLoc, 1)
+
+      gl.uniform2f(uResolutionLoc, canvasWidth || 1, canvasHeight || 1)
       gl.uniform2f(uImageResolutionLoc, imgNaturalWidth, imgNaturalHeight)
+      gl.uniform2f(uTexelSizeLocDisp, 1.0 / SIM_RES, 1.0 / SIM_RES)
+      gl.uniform1f(uStrengthLoc, strength)
+      gl.uniform1f(uTimeLoc, elapsedSeconds)
+      gl.uniform1f(uIsFloatDispLoc, isFloat ? 1.0 : 0.0)
 
       gl.drawArrays(gl.TRIANGLES, 0, 6)
 
@@ -357,10 +638,14 @@ export default function FluidDistortionCanvas({
       canvas.removeEventListener('pointerleave', onPointerLeave)
       window.removeEventListener('resize', handleResize)
 
-      if (positionBuffer) gl.deleteBuffer(positionBuffer)
+      if (quadBuffer) gl.deleteBuffer(quadBuffer)
       if (imageTexture) gl.deleteTexture(imageTexture)
-      if (dispTexture) gl.deleteTexture(dispTexture)
-      if (program) gl.deleteProgram(program)
+      if (targetA.texture) gl.deleteTexture(targetA.texture)
+      if (targetB.texture) gl.deleteTexture(targetB.texture)
+      if (targetA.fbo) gl.deleteFramebuffer(targetA.fbo)
+      if (targetB.fbo) gl.deleteFramebuffer(targetB.fbo)
+      if (simProgram) gl.deleteProgram(simProgram)
+      if (displayProgram) gl.deleteProgram(displayProgram)
     }
   }, [imageUrl, strength])
 
@@ -368,7 +653,7 @@ export default function FluidDistortionCanvas({
     <canvas
       ref={canvasRef}
       className={`fluid-distortion-canvas ${className}`}
-      style={{ display: 'block', width: '100%', height: '100%' }}
+      style={{ display: 'block', width: '100%', height: '100%', touchAction: 'pan-y' }}
     />
   )
 }

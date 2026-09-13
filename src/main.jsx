@@ -224,9 +224,15 @@ function App() {
     <div className={`app ${quickToggled ? 'hud-mode' : ''}`}>
       {/* PERSISTENT CHROME: 1. Floating Header Dock */}
       <header className="floating-header-dock">
-        {/* Left Element: Wordmark FUEL® */}
+        {/* Left Element: Wordmark FUEL® with 2x2 Tile Grid */}
         <a href="#home" className="dock-wordmark">
-          FUEL®
+          <span className="logo-grid-icon" aria-hidden="true">
+            <span className="tile tile-orange" />
+            <span className="tile tile-white" />
+            <span className="tile tile-white" />
+            <span className="tile tile-orange" />
+          </span>
+          <span>FUEL®</span>
         </a>
 
         {/* Center Element: Pill Nav Container */}
@@ -311,7 +317,7 @@ function App() {
         <FluidDistortionCanvas
           imageUrl="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=1800&q=85"
           className="hero-fluid-canvas"
-          strength={0.06}
+          strength={0.045}
         />
         <div className="hero-rim-overlay" />
 
@@ -322,7 +328,7 @@ function App() {
           </p>
           <a href="#portfolio" className="hero-pitch-cta">
             <span>Explore Now</span>
-            <ArrowUpRight size={14} className="anchor-arrow" />
+            <span className="bracket-arrow" aria-hidden="true">⌝</span>
           </a>
         </div>
 
@@ -345,11 +351,24 @@ function App() {
             <div>Branding</div>
           </div>
 
-          {/* Bottom Meta Bar */}
+          {/* Bottom Meta Bar: © 2025 followed by audio frequency visualizer bar and 19° */}
           <div className="hero-meta-bar">
             <span className="orange-square" />
-            <span>(c) 2025</span>
-            <span className="pipe-sep">|</span>
+            <span>© 2025</span>
+            <span className="soundwave-visualizer" aria-label="Audio frequency visualizer">
+              <span className="bar" />
+              <span className="bar" />
+              <span className="bar" />
+              <span className="bar" />
+              <span className="bar" />
+              <span className="bar" />
+              <span className="bar" />
+              <span className="bar" />
+              <span className="bar" />
+              <span className="bar" />
+              <span className="bar" />
+              <span className="bar" />
+            </span>
             <span>19°</span>
           </div>
 
