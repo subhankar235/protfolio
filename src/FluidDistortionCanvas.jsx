@@ -124,7 +124,7 @@ vec2 getAmbientIdleFlow(vec2 p, float t) {
   float wave1 = sin(p.y * 6.5 + t * 0.85) * cos(p.x * 4.5 + t * 0.65);
   float wave2 = cos(p.x * 7.5 - t * 0.75) * sin(p.y * 5.0 - t * 0.55);
   float wave3 = sin((p.x + p.y) * 8.0 + t * 1.1) * 0.5;
-  return vec2(wave1 + wave3, wave2 + wave3) * 0.0035;
+  return vec2(wave1 + wave3, wave2 + wave3) * 0.0042;
 }
 
 void main() {
@@ -143,8 +143,8 @@ void main() {
   // Directional flow velocity from touch movements
   vec2 flowVelocity = centerState.ba;
 
-  // Balanced fluid displacement: silky smooth wave rings and gentle flow
-  vec2 liquidDisp = waveGradient * 1.05 + flowVelocity * 0.42;
+  // Refined fluid displacement: sweet-spot ripple rings and silky flow
+  vec2 liquidDisp = waveGradient * 1.35 + flowVelocity * 0.55;
   vec2 ambientFlow = getAmbientIdleFlow(coverUv, uTime);
   vec2 totalDisplacement = liquidDisp + ambientFlow;
 
@@ -163,10 +163,10 @@ void main() {
 
   // Subtle, blended liquid surface specular glint on wave crests
   float waveSlope = length(waveGradient);
-  if (waveSlope > 0.015) {
-    float crestGlint = pow(clamp(waveSlope * 1.8, 0.0, 1.0), 3.0);
-    vec3 crestColor = mix(vec3(1.0, 0.50, 0.18), vec3(0.0, 0.85, 0.95), clamp(totalDisplacement.x * 2.0 + 0.5, 0.0, 1.0));
-    color += crestColor * (crestGlint * 0.16);
+  if (waveSlope > 0.014) {
+    float crestGlint = pow(clamp(waveSlope * 1.9, 0.0, 1.0), 3.0);
+    vec3 crestColor = mix(vec3(1.0, 0.50, 0.18), vec3(0.0, 0.85, 0.95), clamp(totalDisplacement.x * 2.2 + 0.5, 0.0, 1.0));
+    color += crestColor * (crestGlint * 0.22);
   }
 
   gl_FragColor = vec4(color, 1.0);
@@ -445,27 +445,27 @@ export default function FluidDistortionCanvas({
       if (nx < 0 || nx > 1 || ny < 0 || ny > 1) return
 
       if (isDown) {
-        // Balanced tactile splash on tap/press: creates clean, graceful circular ripple rings
-        addSplat(nx, ny, 0.0, 0.0, 0.50)
+        // Refined tactile splash on tap/press: creates a defined, graceful circular ripple ring
+        addSplat(nx, ny, 0.0, 0.0, 0.65)
         prevPointer = { x: nx, y: ny, active: true }
         return
       }
 
       if (prevPointer.active) {
-        // Calculate velocity vector of touch or cursor movement with balanced scaling
+        // Calculate velocity vector of touch or cursor movement with sweet-spot scaling
         const dx = nx - prevPointer.x
         const dy = ny - prevPointer.y
         const speed = Math.sqrt(dx * dx + dy * dy)
 
         if (speed > 0.0003) {
-          const vx = dx * 2.2
-          const vy = dy * 2.2
-          // Smooth wave crest + viscous liquid drag (balanced amplitude)
-          const strength = Math.min(0.38, 0.10 + speed * 2.2)
+          const vx = dx * 2.8
+          const vy = dy * 2.8
+          // Silky wave crest + viscous liquid drag (refined amplitude)
+          const strength = Math.min(0.48, 0.14 + speed * 2.8)
           addSplat(nx, ny, vx, vy, strength)
         }
       } else {
-        addSplat(nx, ny, 0.0, 0.0, 0.20)
+        addSplat(nx, ny, 0.0, 0.0, 0.25)
       }
 
       prevPointer = { x: nx, y: ny, active: true }
@@ -577,9 +577,9 @@ export default function FluidDistortionCanvas({
 
       gl.uniform2f(uTexelSizeLoc, 1.0 / SIM_RES, 1.0 / SIM_RES)
       gl.uniform1f(uViscosityLoc, 0.22) // Viscous fluid diffusion
-      gl.uniform1f(uDecayLoc, 0.965)    // Balanced wave damping factor (dissipates naturally ~650ms-800ms)
+      gl.uniform1f(uDecayLoc, 0.970)    // Sweet-spot wave damping factor (~750ms-900ms smooth dissipation)
       gl.uniform1f(uAspectLoc, canvasWidth / (canvasHeight || 1))
-      gl.uniform1f(uRadiusLoc, 0.040)   // Smooth, natural ripple packet radius
+      gl.uniform1f(uRadiusLoc, 0.038)   // Refined, natural ripple packet radius
       gl.uniform1f(uIsFloatSimLoc, isFloat ? 1.0 : 0.0)
       gl.uniform1i(uSplatCountLoc, splatCount)
 
