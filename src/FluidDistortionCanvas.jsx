@@ -119,12 +119,11 @@ vec4 readState(vec2 uv) {
   }
 }
 
-// Gentle ambient organic idle drift
+// Gentle ambient organic idle drift: subtle, silky, zero blur
 vec2 getAmbientIdleFlow(vec2 p, float t) {
-  float wave1 = sin(p.y * 6.5 + t * 0.85) * cos(p.x * 4.5 + t * 0.65);
-  float wave2 = cos(p.x * 7.5 - t * 0.75) * sin(p.y * 5.0 - t * 0.55);
-  float wave3 = sin((p.x + p.y) * 8.0 + t * 1.1) * 0.5;
-  return vec2(wave1 + wave3, wave2 + wave3) * 0.0055;
+  float wave1 = sin(p.y * 4.5 + t * 0.45) * cos(p.x * 3.5 + t * 0.35);
+  float wave2 = cos(p.x * 5.0 - t * 0.4) * sin(p.y * 3.5 - t * 0.3);
+  return vec2(wave1, wave2) * 0.0012;
 }
 
 void main() {
@@ -143,17 +142,20 @@ void main() {
   // Directional flow velocity from touch movements
   vec2 flowVelocity = centerState.ba;
 
-  // Refined fluid displacement: sweet-spot ripple rings and silky flow (increased just a little)
+  // Refined fluid displacement: sweet-spot ripple rings and silky flow
   vec2 liquidDisp = waveGradient * 1.58 + flowVelocity * 0.72;
   vec2 ambientFlow = getAmbientIdleFlow(coverUv, uTime);
   vec2 totalDisplacement = liquidDisp + ambientFlow;
 
   float strength = uStrength;
 
-  // Separate RGB channels across displacement vector for chromatic refraction (1.08, 1.00, 0.92)
-  vec2 redOffset   = clamp(coverUv + totalDisplacement * (strength * 1.08), 0.0, 1.0);
+  // Modulate chromatic separation dynamically: zero blur when idle, pristine fluid chromatic refraction during ripples
+  float waveActivity = length(waveGradient) * 12.0 + length(flowVelocity) * 2.5;
+  float chromaFactor = clamp(waveActivity, 0.0, 1.0);
+
+  vec2 redOffset   = clamp(coverUv + totalDisplacement * (strength * (1.0 + 0.08 * chromaFactor)), 0.0, 1.0);
   vec2 greenOffset = clamp(coverUv + totalDisplacement * (strength * 1.00), 0.0, 1.0);
-  vec2 blueOffset  = clamp(coverUv + totalDisplacement * (strength * 0.92), 0.0, 1.0);
+  vec2 blueOffset  = clamp(coverUv + totalDisplacement * (strength * (1.0 - 0.08 * chromaFactor)), 0.0, 1.0);
 
   float r = texture2D(uTexture, redOffset).r;
   float g = texture2D(uTexture, greenOffset).g;
