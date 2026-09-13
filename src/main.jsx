@@ -3,23 +3,56 @@ import { createRoot } from 'react-dom/client'
 import { ArrowUpRight, ChevronLeft, ChevronRight, Plus, Play, Menu, X, Slash } from 'lucide-react'
 import './styles.css'
 
-const CASES = [
-  { n: '01', name: 'Halcyon Outfitters', tag: 'Brand Identity', year: '2026', img: 'https://images.unsplash.com/photo-1478147427282-58a87a120781?w=1200&q=80' },
-  { n: '02', name: 'Route & Rail', tag: 'Motion & Film', year: '2025', img: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=1200&q=80' },
-  { n: '03', name: 'Kestrel Analytics', tag: 'Brand Identity', year: '2026', img: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=1200&q=80' },
+const PORTFOLIO_CASES = [
+  {
+    n: '(01)',
+    center: 'Vollfire Calibration / Art Direction',
+    year: '(c) 2025',
+    img: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?w=1200&q=80',
+    alt: 'Modernist courtyard architectural space with a person standing centered under blue sky',
+  },
+  {
+    n: '(02)',
+    center: 'Darnell Lanson / Photography',
+    year: '(c) 2024',
+    img: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=1200&q=80',
+    alt: 'Profile shot of male subject in technical sky-blue hooded jacket',
+  },
+  {
+    n: '(03)',
+    center: '',
+    year: '(c) 2025',
+    img: 'https://images.unsplash.com/photo-1509967419530-da38b4704bc6?w=1200&q=80',
+    alt: 'Black-and-white editorial shot of a woman in high heels on a minimal chair',
+  },
+  {
+    n: '(04)',
+    center: 'Nike Studios / Art Direction',
+    year: '(c) 2025',
+    img: 'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=1200&q=80',
+    alt: 'Two runners sprinting outdoors in golden hour lighting',
+  },
 ]
 
-const SERVICES = [
-  { n: '01', title: 'Brand Systems', sub: 'Naming, identity & voice', body: "We build the parts that have to hold together across a border: name, mark, color, type, and the writing rules that keep a brand recognizable as it scales into markets it didn't grow up in.", img: 'https://images.unsplash.com/photo-1500534623283-312aade485b7?w=1200&q=80' },
-  { n: '02', title: 'Motion & Film', sub: 'Story in motion', body: 'Launch films, product cutdowns, and the small motion systems — transitions, loops, sound cues — that make a brand feel considered in the first three seconds, not just the first meeting.', img: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=1200&q=80' },
-  { n: '03', title: 'Spatial & Environments', sub: 'Wayfinding & retail', body: 'Signage, retail fit-outs, and event environments that translate a digital identity into a physical one — built to read the same way in Lagos as it does in Lisbon.', img: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=1200&q=80' },
+const PREMIUM_SERVICES = [
+  {
+    num: '01',
+    header: 'Art Direction',
+    category: 'Creative Oversight',
+    body: 'Guiding visual identity through clarity and intentional design. Fuel shapes cohesive narratives that elevate brands beyond aesthetics, creating timeless expressions with edge.',
+    img: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200&q=80',
+    alt: 'Woman standing in calm sea waters at twilight',
+  },
+  {
+    num: '02',
+    header: 'Photography',
+    category: 'Brand Imaging',
+    body: 'Crafting imagery with mood, precision, and emotional depth. Fuel captures moments that feel curated and purposeful, transforming simple visuals into powerful brand stories.',
+    img: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1200&q=80',
+    alt: 'High-contrast architectural shot on concrete stairs with strong shadows',
+  },
 ]
 
-const PRICING = [
-  { tier: 'Foundation', blurb: 'For a first market entry that needs a real identity, not a placeholder.', price: '$1,200', features: ['Core identity system', 'Brand guidelines document', 'Launch-ready web design'] },
-  { tier: 'Studio', blurb: 'For teams entering several markets at once and need the system to flex.', price: '$4,800', features: ['Everything in Foundation', 'Motion & sound system', 'Localization guidelines'] },
-  { tier: 'Partner', blurb: 'Ongoing studio time for brands that keep expanding, quarter over quarter.', price: '$9,600', dark: true, features: ['Everything in Studio', 'Dedicated creative team', 'Spatial & retail rollout'] },
-]
 
 const ARCHIVE = [
   { year: '2026', name: 'Field Guide', img: 'https://images.unsplash.com/photo-1500534623283-312aade485b7?w=600&q=80' },
@@ -35,6 +68,22 @@ const FAQS = [
   ["Do you work with brands that haven't launched anywhere yet?", "Yes — about a third of our engagements are first launches. We just build the system with the next market already in mind."],
   ['How long does a typical engagement run?', 'Identity work runs six to ten weeks. Ongoing Partner engagements are ongoing by design, structured in quarterly arcs.'],
   ['Can we start with a single project before committing further?', "That's the Foundation tier — a complete, self-contained engagement with no assumption you'll continue."],
+]
+
+const MARQUEE_LOGOS = [
+  { id: 'monaco', content: <span className="logo-monaco">monaco</span> },
+  { id: 'oslo', content: <span className="logo-oslo">oslo.</span> },
+  { id: 'savannah', content: <span className="logo-savannah">SAVANNAH</span> },
+  {
+    id: 'basel',
+    content: (
+      <span className="logo-basel">
+        <span className="basel-checkbox" aria-hidden="true">✔</span>
+        <span>Basel</span>
+      </span>
+    ),
+  },
+  { id: 'manila', content: <span className="logo-manila">Manila.</span> },
 ]
 
 function useReveal() {
@@ -119,8 +168,8 @@ function App() {
     return () => clearTimeout(timer)
   }, [])
 
-  const nextCase = () => setCaseIndex(i => (i + 1) % CASES.length)
-  const prevCase = () => setCaseIndex(i => (i - 1 + CASES.length) % CASES.length)
+  const nextCase = () => setCaseIndex(i => (i + 1) % PORTFOLIO_CASES.length)
+  const prevCase = () => setCaseIndex(i => (i - 1 + PORTFOLIO_CASES.length) % PORTFOLIO_CASES.length)
 
   const handleQuickToggle = () => {
     setQuickToggled(prev => !prev)
@@ -319,107 +368,145 @@ function App() {
         </div>
       </section>
 
-      {/* Marquee */}
-      <div className="marquee">
-        <div>
-          {[...Array(2)].flatMap((_, k) =>
-            ['NORTH & CO.', 'KESTREL', 'TIDEWORKS', 'ANNEX STUDIO', 'BOREAL LABS'].map(name => (
-              <span key={`${name}-${k}`}>{name}</span>
-            ))
-          )}
+      {/* SECTION 3: CLIENT LOGO MARQUEE (LIGHT THEME) */}
+      <section className="marquee-container" aria-label="Client Logo Marquee">
+        <div className="marquee-track">
+          {[0, 1].map(stripIndex => (
+            <div className="marquee-strip" key={stripIndex} aria-hidden={stripIndex === 1}>
+              {[...MARQUEE_LOGOS, ...MARQUEE_LOGOS].map((logo, itemIndex) => (
+                <div className="marquee-cell" key={`${logo.id}-${stripIndex}-${itemIndex}`}>
+                  {logo.content}
+                </div>
+              ))}
+            </div>
+          ))}
         </div>
-      </div>
+      </section>
 
-      {/* Portfolio / Work Section */}
-      <section className="section" id="portfolio">
+      {/* SECTION 4: PORTFOLIO SHOWCASE "FX-25'" (LIGHT THEME) */}
+      <section className="section portfolio-section" id="portfolio">
+        {/* Section Meta Header: ( 02 ) | (Portfolio) | (c) 2025 */}
         <SectionIndicatorRow index="02" name="Portfolio" />
-        <div className="work-grid">
-          <div className="work-left">
+
+        <div className="portfolio-layout">
+          {/* Left Sticky Column */}
+          <div className="portfolio-left-sticky">
             <Reveal>
-              <h2 className="work-title">W—26</h2>
-              <Button href="#contact">Start a project</Button>
+              <h2 className="portfolio-display-header">FX-25'</h2>
             </Reveal>
-            <div className="controls">
-              <button onClick={prevCase} aria-label="Previous case">
-                <ChevronLeft size={17} />
+
+            <Reveal>
+              <a href="#contact" className="portfolio-join-btn">
+                <span>Join Us Now</span>
+                <ArrowUpRight size={14} className="anchor-arrow" />
+              </a>
+            </Reveal>
+
+            <div className="portfolio-controls">
+              <button onClick={prevCase} aria-label="Previous case" className="portfolio-control-btn">
+                <ChevronLeft size={16} />
               </button>
-              <button onClick={nextCase} aria-label="Next case">
-                <ChevronRight size={17} />
+              <button onClick={nextCase} aria-label="Next case" className="portfolio-control-btn">
+                <ChevronRight size={16} />
               </button>
-              <span>{CASES[caseIndex].n} / 0{CASES.length}</span>
+              <span className="portfolio-counter">
+                0{caseIndex + 1} / 0{PORTFOLIO_CASES.length}
+              </span>
             </div>
           </div>
-          <Reveal>
-            <div className="stage">
-              {CASES.map((item, i) => {
-                const offset = (i - caseIndex + CASES.length) % CASES.length
-                return (
-                  <div
-                    className="stage-card"
-                    key={item.name}
-                    style={{
-                      transform: `scale(${offset ? 0.92 : 1}) translateY(${offset * 14}px)`,
-                      zIndex: CASES.length - offset,
-                      opacity: offset < 2 ? 1 : 0,
-                      filter: offset ? 'blur(1.5px) brightness(0.75)' : 'none',
-                    }}
-                  >
-                    <img src={item.img} alt={item.name} />
-                    <div className="caption">
-                      <span>
-                        <b>{item.name}</b>
-                        <small>{item.tag}</small>
-                      </span>
-                      <small>({item.year})</small>
-                    </div>
-                  </div>
-                )
-              })}
+
+          {/* Center Stage & Floating Widget */}
+          <div className="portfolio-stage-container">
+            {/* Floating Widget (Right Side): White rounded capsule card */}
+            <div className="portfolio-widget-bar">
+              <div className="portfolio-capsule-widget">
+                <img
+                  src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=60&q=80"
+                  alt="Avatar thumbnail"
+                  className="portfolio-capsule-avatar"
+                />
+                <span>See all (07)</span>
+              </div>
             </div>
-          </Reveal>
+
+            {/* Center Stage (Stacked Perspective Depth Carousel) */}
+            <Reveal>
+              <div className="portfolio-stage">
+                {PORTFOLIO_CASES.map((item, i) => {
+                  const offset = (i - caseIndex + PORTFOLIO_CASES.length) % PORTFOLIO_CASES.length
+                  const scale = Math.pow(0.92, offset)
+                  const translateY = -24 * offset
+                  const opacity = offset === 0 ? 1 : offset === 1 ? 0.8 : offset === 2 ? 0.5 : 0
+                  const blur = offset * 1.5
+                  const zIndex = PORTFOLIO_CASES.length - offset
+
+                  return (
+                    <div
+                      className="portfolio-deck-card"
+                      key={item.n}
+                      onClick={nextCase}
+                      style={{
+                        transform: `scale(${scale}) translateY(${translateY}px)`,
+                        zIndex,
+                        opacity,
+                        filter: blur > 0 ? `blur(${blur}px)` : 'none',
+                        pointerEvents: offset === 0 ? 'auto' : 'auto',
+                      }}
+                    >
+                      <img src={item.img} alt={item.alt} className="portfolio-card-image" />
+                      <div className="portfolio-card-meta-bar">
+                        <span>{item.n}</span>
+                        <span className="card-meta-center">{item.center}</span>
+                        <span>{item.year}</span>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            </Reveal>
+          </div>
         </div>
       </section>
 
-      {/* Services Section */}
-      <section className="dark section has-reg-marks" id="services">
+      {/* SECTION 5: PREMIUM SERVICES (DARK THEME) */}
+      <section className="premium-services-section has-reg-marks" id="services">
         <RegistrationMarks />
-        <SectionIndicatorRow index="03" name="Services" />
-        <Reveal>
-          <p className="service-intro">
-            A studio-sized team delivering structured brand systems, motion, and spatial work — shaped for founders taking their brand somewhere new.
-          </p>
-        </Reveal>
-        {SERVICES.map(s => (
-          <Reveal key={s.n}>
-            <div className="service-row">
-              <strong>{s.n}</strong>
-              <img src={s.img} alt={s.title} />
-              <div>
-                <h3>{s.title}</h3>
-                <label>{s.sub}</label>
-                <p>{s.body}</p>
-              </div>
-            </div>
-          </Reveal>
-        ))}
-      </section>
+        {/* Section Meta Header: ( 03 ) | (Premium Services) | (c) 2025 */}
+        <SectionIndicatorRow index="03" name="Premium Services" />
 
-      {/* Pricing / Investment Section */}
-      <section className="section" id="pricing">
-        <SectionIndicatorRow index="04" name="Investment" />
-        <div className="price-grid">
-          {PRICING.map((p, i) => (
-            <Reveal key={p.tier}>
-              <div className={`price-card ${p.dark ? 'dark-card has-reg-marks' : i === 1 ? 'subtle' : ''}`}>
-                {p.dark && <RegistrationMarks showCenter={false} />}
-                <h3>{p.tier}</h3>
-                <p>{p.blurb}</p>
-                <strong>{p.price} <small>/ month</small></strong>
-                <Button solid={!p.dark} href="#contact">Start a project</Button>
-                <div className="features">
-                  {p.features.map(f => (
-                    <span key={f}>+ {f}</span>
-                  ))}
+        {/* Manifesto Headline & Explore More Action */}
+        <div className="services-manifesto-wrap">
+          <Reveal>
+            <h2 className="services-manifesto-headline">
+              Design-driven studio delivering structured visuals, refined digital system, and high-impact brand experiences shaped by aesthetics &amp; Fuel®.
+            </h2>
+          </Reveal>
+          <Reveal className="services-cta-row">
+            <Button href="#contact">Explore More</Button>
+          </Reveal>
+        </div>
+
+        {/* Grid Crosshairs: Equidistant + marks plotted across the dividing boundary */}
+        <div className="services-crosshairs-divider" aria-hidden="true">
+          <span>+</span>
+          <span>+</span>
+          <span>+</span>
+          <span>+</span>
+        </div>
+
+        {/* Numbered Service Rows */}
+        <div className="services-rows-container">
+          {PREMIUM_SERVICES.map(s => (
+            <Reveal key={s.num}>
+              <div className="premium-service-row">
+                <div className="premium-service-index">{s.num}</div>
+                <div className="premium-service-media">
+                  <img src={s.img} alt={s.alt} />
+                </div>
+                <div className="premium-service-content">
+                  <h3 className="premium-service-header">{s.header}</h3>
+                  <span className="premium-service-category">{s.category}</span>
+                  <p className="premium-service-body">{s.body}</p>
                 </div>
               </div>
             </Reveal>
@@ -427,29 +514,175 @@ function App() {
         </div>
       </section>
 
-      {/* Voices Section */}
-      <section className="section" id="voices">
-        <SectionIndicatorRow index="05" name="Voices" />
-        <div className="testimonial">
+      {/* SECTION 6: PRICING TIER MATRIX (3-COLUMN SPLIT) */}
+      <section className="section pricing-section" id="pricing">
+        {/* Section Meta Header: ( 04 ) | (Pricing) | (c) 2025 */}
+        <SectionIndicatorRow index="04" name="Pricing" />
+
+        <div className="pricing-grid-3col">
+          {/* Card 1 — Starter (White Surface) */}
           <Reveal>
-            <b>Halcyon</b>
-            <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=200&q=80" alt="Author" />
-          </Reveal>
-          <Reveal>
-            <div className="quote-mark">"</div>
-            <blockquote>
-              Meridian gave us a system that held up across three launches in three languages. They plan for the market you haven't entered yet.
-            </blockquote>
-            <small>Priya Narang — Founder, Halcyon Outfitters</small>
-          </Reveal>
-          <Reveal>
-            <div className="metric">
-              <b>18</b>
-              <small>Active markets</small>
+            <div className="pricing-card-box card-starter">
+              <div>
+                <div className="pricing-card-header">
+                  <h3 className="pricing-card-title">Starter</h3>
+                  <p className="pricing-card-desc">
+                    Essential design support for new brands taking the first step.
+                  </p>
+                </div>
+
+                <div className="pricing-price-display">
+                  <strong>$ 999</strong>
+                  <small>/ Month</small>
+                </div>
+
+                <a href="#contact" className="pricing-btn starter-btn">
+                  <span>Join Us Now</span>
+                  <ArrowUpRight size={14} className="anchor-arrow" />
+                </a>
+              </div>
+
+              <div className="pricing-features-wrap">
+                <div className="pricing-feature-item">
+                  <span className="pricing-feature-plus">+</span>
+                  <span>Custom-crafted visual identity</span>
+                </div>
+                <div className="pricing-feature-item">
+                  <span className="pricing-feature-plus">+</span>
+                  <span>Responsive, modern website design</span>
+                </div>
+                <div className="pricing-feature-item">
+                  <span className="pricing-feature-plus">+</span>
+                  <span>High-quality imagery and production</span>
+                </div>
+              </div>
             </div>
-            <div className="metric">
-              <b>96%</b>
-              <small>Project renewal rate</small>
+          </Reveal>
+
+          {/* Card 2 — Professional (Off-White Surface) */}
+          <Reveal>
+            <div className="pricing-card-box card-professional">
+              <div>
+                <div className="pricing-card-header">
+                  <h3 className="pricing-card-title">Professional</h3>
+                  <p className="pricing-card-desc">
+                    Ideal for brands seeking refined systems and digital presence.
+                  </p>
+                </div>
+
+                <div className="pricing-price-display">
+                  <strong>$ 7299</strong>
+                  <small>/ Month</small>
+                </div>
+
+                <a href="#contact" className="pricing-btn professional-btn">
+                  <span>Join Us Now</span>
+                  <ArrowUpRight size={14} className="anchor-arrow" />
+                </a>
+              </div>
+
+              <div className="pricing-features-wrap">
+                <div className="pricing-includes-note">Includes all Starter features, plus:</div>
+                <div className="pricing-feature-item">
+                  <span className="pricing-feature-plus">+</span>
+                  <span>Fast, optimized performance setup</span>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+
+          {/* Card 3 — Elite (Inverted Black Surface) */}
+          <Reveal>
+            <div className="pricing-card-box card-elite has-reg-marks">
+              <RegistrationMarks showCenter={false} />
+              <div>
+                <div className="pricing-card-header">
+                  <h3 className="pricing-card-title">Elite</h3>
+                  <p className="pricing-card-desc">
+                    High-touch and fully crafted brand experience by Fuel.
+                  </p>
+                </div>
+
+                <div className="pricing-price-display">
+                  <strong>$ 10999</strong>
+                  <small>/ Month</small>
+                </div>
+
+                <a href="#contact" className="pricing-btn elite-btn">
+                  <span>Join Us Now</span>
+                  <ArrowUpRight size={14} className="anchor-arrow" />
+                </a>
+              </div>
+
+              <div className="pricing-features-wrap">
+                <div className="pricing-includes-note">Includes all Professional features, plus:</div>
+                <div className="pricing-feature-item">
+                  <span className="pricing-feature-plus">+</span>
+                  <span>Seamless CMS and organization</span>
+                </div>
+                <div className="pricing-feature-item">
+                  <span className="pricing-feature-plus">+</span>
+                  <span>Dedicated support for revisions</span>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* SECTION 7: TESTIMONIALS (LIGHT THEME) */}
+      <section className="section testimonials-section" id="voices">
+        {/* Section Meta Header: ( 05 ) | (Testimonial) | (c) 2025 */}
+        <SectionIndicatorRow index="05" name="Testimonial" />
+
+        <div className="testimonials-layout">
+          {/* Left Column: Logo, Slider Nav, Author Pill */}
+          <Reveal className="test-left-col">
+            <div className="test-logo-wrap">
+              <span className="logo-oslo">oslo.</span>
+            </div>
+
+            <div className="test-nav-controls">
+              <button className="test-nav-btn" aria-label="Previous testimonial">
+                <ChevronLeft size={16} />
+              </button>
+              <button className="test-nav-btn" aria-label="Next testimonial">
+                <ChevronRight size={16} />
+              </button>
+            </div>
+
+            <div className="test-author-pill">
+              <img
+                src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120&q=80"
+                alt="Adrian Velasco"
+                className="test-author-avatar"
+              />
+              <div className="test-author-info">
+                <span className="test-author-name">Adrian Velasco</span>
+                <span className="test-author-role">NovaLabs / Creative Lead</span>
+              </div>
+            </div>
+          </Reveal>
+
+          {/* Center Column: Giant Quotation Mark & Quote */}
+          <Reveal className="test-center-col">
+            <div className="test-quote-mark" aria-hidden="true">“</div>
+            <p className="test-quote-text">
+              "Fuel delivered with clarity. Their structured workflow and fast turnaround made our redesign launch seamless. They've become our trusted partner for every major creative push."
+            </p>
+          </Reveal>
+
+          {/* Right Column: Stacked Metric Cards Divided by Hairline Borders */}
+          <Reveal className="test-right-col">
+            <div className="test-metric-card">
+              <div className="test-metric-number">122+</div>
+              <div className="test-metric-title">Success Rate</div>
+              <div className="test-metric-subtitle">Reliable execution</div>
+            </div>
+            <div className="test-metric-card">
+              <div className="test-metric-number">99%</div>
+              <div className="test-metric-title">Client Satisfaction</div>
+              <div className="test-metric-subtitle">Seamless delivery</div>
             </div>
           </Reveal>
         </div>
