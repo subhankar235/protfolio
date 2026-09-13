@@ -350,7 +350,9 @@ export default function FluidDistortionCanvas({
 
     return () => {
       cancelAnimationFrame(animId)
+      window.removeEventListener('pointerdown', onPointerDown)
       window.removeEventListener('pointermove', onPointerMove)
+      window.removeEventListener('touchstart', onTouchStart)
       window.removeEventListener('touchmove', onTouchMove)
       canvas.removeEventListener('pointerleave', onPointerLeave)
       window.removeEventListener('resize', handleResize)
