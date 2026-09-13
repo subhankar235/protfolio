@@ -315,7 +315,7 @@ function App() {
         {/* Full-bleed photographic composition & WebGL interactive liquid distortion layer */}
         <div className="hero-visual" />
         <FluidDistortionCanvas
-          imageUrl="/anime_hero.jpg"
+          imageUrl="/editorial_man.jpg"
           className="hero-fluid-canvas"
           strength={0.045}
         />
@@ -332,7 +332,7 @@ function App() {
           </a>
         </div>
 
-        {/* Crosshair Matrix: Four + registration marks at the 75% height line */}
+        {/* Crosshair Matrix: Four + registration marks scattered as editorial coordinates */}
         <div className="hero-crosshair-matrix" aria-hidden="true">
           <span>+</span>
           <span>+</span>
@@ -340,36 +340,38 @@ function App() {
           <span>+</span>
         </div>
 
-        {/* Lower Stack: Meta Index, Meta Bar, Base Brand Wordmark */}
+        {/* Lower Stack: Meta Column on Left alongside Massive FUEL X Wordmark */}
         <div className="hero-lower-section">
-          {/* Lower-Left Angled Meta Index */}
-          <div className="hero-meta-index">
-            <div>
-              01<span className="accent-slash">/</span> Strategy
+          <div className="hero-meta-column">
+            {/* Lower-Left Angled Meta Index */}
+            <div className="hero-meta-index">
+              <div>
+                01<span className="accent-slash">/</span> Strategy
+              </div>
+              <div>Videography</div>
+              <div>Branding</div>
             </div>
-            <div>Videography</div>
-            <div>Branding</div>
-          </div>
 
-          {/* Bottom Meta Bar: © 2025 followed by audio frequency visualizer bar and 19° */}
-          <div className="hero-meta-bar">
-            <span className="orange-square" />
-            <span>© 2025</span>
-            <span className="soundwave-visualizer" aria-label="Audio frequency visualizer">
-              <span className="bar" />
-              <span className="bar" />
-              <span className="bar" />
-              <span className="bar" />
-              <span className="bar" />
-              <span className="bar" />
-              <span className="bar" />
-              <span className="bar" />
-              <span className="bar" />
-              <span className="bar" />
-              <span className="bar" />
-              <span className="bar" />
-            </span>
-            <span>19°</span>
+            {/* Bottom Meta Bar: © 2025 followed by audio frequency visualizer bar and 19° */}
+            <div className="hero-meta-bar">
+              <span className="orange-square" />
+              <span>© 2025</span>
+              <span className="soundwave-visualizer" aria-label="Audio frequency visualizer">
+                <span className="bar" />
+                <span className="bar" />
+                <span className="bar" />
+                <span className="bar" />
+                <span className="bar" />
+                <span className="bar" />
+                <span className="bar" />
+                <span className="bar" />
+                <span className="bar" />
+                <span className="bar" />
+                <span className="bar" />
+                <span className="bar" />
+              </span>
+              <span>19°</span>
+            </div>
           </div>
 
           {/* Base Brand Wordmark: FUEL X */}
@@ -496,7 +498,7 @@ function App() {
             <div className="portfolio-widget-bar">
               <div className="portfolio-capsule-widget">
                 <img
-                  src="/anime_hero.jpg"
+                  src="/editorial_man.jpg"
                   alt="Avatar thumbnail"
                   className="portfolio-capsule-avatar"
                 />

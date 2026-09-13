@@ -486,7 +486,7 @@ button {
 .hero-visual {
   position: absolute;
   inset: 0;
-  background: url('/anime_hero.jpg') center 22% / cover no-repeat;
+  background: url('/editorial_man.jpg') center 30% / cover no-repeat;
   filter: contrast(1.05) brightness(0.95);
   z-index: 0;
 }
@@ -576,49 +576,78 @@ button {
   transform: translate(2px, -2px);
 }
 
-/* Crosshair Matrix at 75% height line */
+/* Crosshair Matrix: four + marks placed as subtle editorial coordinates */
 .hero-crosshair-matrix {
   position: absolute;
-  top: 75%;
-  left: 0;
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  padding: 0 2rem;
-  box-sizing: border-box;
+  inset: 0;
   pointer-events: none;
-  z-index: 4;
-}
-
-@media (min-width: 768px) {
-  .hero-crosshair-matrix {
-    padding: 0 3rem;
-  }
+  z-index: 3;
 }
 
 .hero-crosshair-matrix span {
+  position: absolute;
   font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 12px;
+  font-size: 14px;
   color: #ffffff;
-  opacity: 0.4;
+  opacity: 0.55;
   line-height: 1;
   user-select: none;
 }
 
-/* Lower Section Stack */
+.hero-crosshair-matrix span:nth-child(1) {
+  top: 44%;
+  left: 56%;
+}
+
+.hero-crosshair-matrix span:nth-child(2) {
+  top: 56%;
+  left: 40%;
+}
+
+.hero-crosshair-matrix span:nth-child(3) {
+  top: 56%;
+  left: 71%;
+}
+
+.hero-crosshair-matrix span:nth-child(4) {
+  top: 44%;
+  left: 86%;
+}
+
+/* Lower Section Stack: Left Meta Column alongside Massive FUEL X Wordmark */
 .hero-lower-section {
   position: relative;
   z-index: 4;
   margin-top: auto;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 16px;
   pointer-events: none;
+  width: 100%;
 }
 
 .hero-lower-section a,
 .hero-lower-section button {
   pointer-events: auto;
+}
+
+@media (min-width: 960px) {
+  .hero-lower-section {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: flex-start;
+    gap: 3.5vw;
+  }
+
+  .hero-meta-column {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 26px;
+    padding-bottom: 6px;
+    flex-shrink: 0;
+    min-width: 170px;
+  }
 }
 
 /* Lower-Left Angled Meta Index */
@@ -700,15 +729,22 @@ button {
 
 /* Base Brand Wordmark: FUEL X */
 .hero-brand-wordmark {
-  font-size: 12vw;
+  font-size: clamp(4.5rem, 14vw, 15.5rem);
   font-weight: 900;
-  letter-spacing: -0.05em;
-  color: #ffffff;
-  line-height: 0.85;
+  letter-spacing: -0.04em;
+  line-height: 0.82;
   user-select: none;
   text-transform: uppercase;
-  margin: 10px 0 -4px 0;
+  margin: 0;
   padding: 0;
+  background: linear-gradient(180deg, #ffffff 15%, #d8dde6 70%, #b8c0cc 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.5));
+  display: flex;
+  align-items: baseline;
+  flex-grow: 1;
+  justify-content: space-between;
 }
 
 /* SECTION 2: ABOUT US (LIGHT THEME - OVERLAPPING WHITE CURTAIN) */
