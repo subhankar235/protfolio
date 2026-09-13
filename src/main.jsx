@@ -193,10 +193,23 @@ function App() {
   const [faqOpen, setFaqOpen] = useState(0)
   const [heroLoaded, setHeroLoaded] = useState(false)
   const [quickToggled, setQuickToggled] = useState(false)
+  const [heroScale, setHeroScale] = useState(1)
 
   useEffect(() => {
     const timer = setTimeout(() => setHeroLoaded(true), 80)
     return () => clearTimeout(timer)
+  }, [])
+
+  useEffect(() => {
+    const onScroll = () => {
+      const scrollY = window.scrollY
+      if (scrollY <= 800) {
+        const factor = Math.min(scrollY / 800, 1)
+        setHeroScale(1 - factor * 0.04)
+      }
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
   const nextCase = () => setCaseIndex(i => (i + 1) % PORTFOLIO_CASES.length)
@@ -281,8 +294,15 @@ function App() {
         <span>Made in Framer</span>
       </a>
 
-      {/* SECTION 1: HERO (DARK THEME) */}
-      <section className={`hero-container ${heroLoaded ? 'loaded' : ''}`} id="home">
+      {/* SECTION 1: HERO (DARK THEME - PINNED UNDERNEATH) */}
+      <section
+        className={`hero-container ${heroLoaded ? 'loaded' : ''}`}
+        id="home"
+        style={{
+          transform: `scale(${heroScale})`,
+          transformOrigin: 'center 40%',
+        }}
+      >
         {/* Subtle Film Grain Overlay across the entire viewport */}
         <div className="film-grain" />
 
