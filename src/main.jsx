@@ -7,114 +7,136 @@ import FluidDistortionCanvas from './FluidDistortionCanvas'
 const PORTFOLIO_CASES = [
   {
     n: '(01)',
-    center: 'Vollfire Calibration / Art Direction',
+    center: 'Zentrix.ai / Autonomous DB Intelligence',
     year: '(c) 2025',
-    img: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?w=1200&q=80',
-    alt: 'Modernist courtyard architectural space with a person standing centered under blue sky',
+    img: '/portfolio_1.jpg',
+    alt: 'Zentrix.ai - Autonomous Agentic Database Intelligence & Optimization Platform',
   },
   {
     n: '(02)',
-    center: 'Darnell Lanson / Photography',
-    year: '(c) 2024',
-    img: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=1200&q=80',
-    alt: 'Profile shot of male subject in technical sky-blue hooded jacket',
+    center: 'AetherOS.ai / AI Email Assistant',
+    year: '(c) 2025',
+    img: '/portfolio_2.jpg',
+    alt: 'AetherOS.ai - AI-native Executive Email Assistant Platform',
   },
   {
     n: '(03)',
-    center: '',
+    center: 'AICTE FDR Portal / Document Verification',
     year: '(c) 2025',
-    img: 'https://images.unsplash.com/photo-1509967419530-da38b4704bc6?w=1200&q=80',
-    alt: 'Black-and-white editorial shot of a woman in high heels on a minimal chair',
+    img: '/portfolio_3.jpg',
+    alt: 'AICTE FDR Portal - Institutional Deposit & Verification Management',
   },
   {
     n: '(04)',
-    center: 'Nike Studios / Art Direction',
+    center: 'FairLens / Contract Risk Intelligence',
     year: '(c) 2025',
-    img: 'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=1200&q=80',
-    alt: 'Two runners sprinting outdoors in golden hour lighting',
+    img: '/portfolio_4.jpg',
+    alt: 'FairLens - AI-Powered Legal Contract Intelligence Platform',
+  },
+  {
+    n: '(05)',
+    center: 'Real-Time Chat / WebSocket Messaging',
+    year: '(c) 2024',
+    img: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=1200&q=80',
+    alt: 'Real-Time Chat Application with Socket.io',
   },
 ]
 
 const PREMIUM_SERVICES = [
   {
     num: '01',
-    header: 'Art Direction',
-    category: 'Creative Oversight',
-    body: 'Guiding visual identity through clarity and intentional design. Fuel shapes cohesive narratives that elevate brands beyond aesthetics, creating timeless expressions with edge.',
+    header: 'Agentic AI & RAG',
+    category: 'Autonomous Systems',
+    body: 'Designing autonomous multi-agent reasoning graphs with LangGraph, deterministic tool calling, production RAG pipelines with pgvector semantic retrieval, and human-in-the-loop decision boundaries.',
     img: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200&q=80',
-    alt: 'Woman standing in calm sea waters at twilight',
+    alt: 'Abstract geometric architecture reflecting intelligent system design',
   },
   {
     num: '02',
-    header: 'Photography',
-    category: 'Brand Imaging',
-    body: 'Crafting imagery with mood, precision, and emotional depth. Fuel captures moments that feel curated and purposeful, transforming simple visuals into powerful brand stories.',
+    header: 'Full-Stack & Backend',
+    category: 'High-Performance Systems',
+    body: 'Building high-throughput asynchronous services in FastAPI and Node.js, distributed task execution with Celery and Redis, robust PostgreSQL schema design, and reactive frontend experiences in Next.js.',
     img: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1200&q=80',
-    alt: 'High-contrast architectural shot on concrete stairs with strong shadows',
+    alt: 'Clean minimalist architectural structures representing robust software infrastructure',
   },
 ]
 
-
 const ARCHIVE = [
-  { year: '2025', name: 'Outside' },
-  { year: '—', name: 'Zuric' },
+  {
+    year: '2025',
+    name: 'Zentrix.ai — Autonomous PostgreSQL Intelligence Platform',
+    img: '/portfolio_1.jpg',
+    alt: 'Zentrix.ai database intelligence platform',
+  },
+  {
+    year: '2025',
+    name: 'AetherOS.ai — AI Email Assistant & Inbox Intelligence',
+    img: '/portfolio_2.jpg',
+    alt: 'AetherOS.ai platform',
+  },
+  {
+    year: '2025',
+    name: 'AICTE FDR Portal — Institutional Verification & Maturity Monitoring',
+    img: '/portfolio_3.jpg',
+    alt: 'AICTE FDR Portal platform',
+  },
+  {
+    year: '2025',
+    name: 'FairLens — AI Legal Contract Scanner & Risk Analysis',
+    img: '/portfolio_4.jpg',
+    alt: 'FairLens platform',
+  },
   {
     year: '2024',
-    name: 'Wall Out',
+    name: 'Winter of Code 5.0 — Selected under WallGodds (IIIT Kalyani)',
     img: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=600&q=80',
-    alt: 'Architectural building exterior',
+    alt: 'Winter of Code 5.0 IIIT Kalyani',
   },
   {
-    year: '2019',
-    name: 'Geaton',
-    img: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=600&q=80',
-    alt: 'Panoramic landscape frame',
-  },
-  {
-    year: '2020',
-    name: 'Skate',
+    year: '2024',
+    name: 'Real-Time Chat Application — Socket.io & Bidirectional Messaging',
     img: 'https://images.unsplash.com/photo-1520045892732-304bc3ac5d8e?w=600&q=80',
-    alt: 'Action sports photograph',
+    alt: 'Real-time chat platform',
   },
 ]
 
 const FAQS = [
   [
-    'What distinguishes us from other agencies?',
-    'We replace traditional agency overhead and slow turnarounds with senior-led design systems, direct access to makers, transparent fixed monthly pricing, and high-velocity delivery.',
+    'What are your primary areas of engineering focus?',
+    'I specialize in AI engineering and full-stack development, with a focus on autonomous agent workflows (LangGraph, LangChain), RAG architectures with pgvector, scalable backend APIs (FastAPI, Node.js), and modern reactive frontends with Next.js.',
   ],
   [
-    'Why not hire an in-house designer or freelancer?',
-    'A senior in-house designer now commands $120k+ plus benefits, while freelancers vary in reliability and scope. Fuel provides a multidisciplinary, senior team ready to start within 24 hours without long-term overhead.',
+    'What is your approach to building AI products?',
+    'Rather than treating LLMs as simple prompt wrappers, I design multi-agent systems with deterministic verification, root cause investigation, causal reasoning, grounded document retrieval, and human-in-the-loop safety boundaries.',
   ],
   [
-    'Are creative requests truly unlimited?',
-    'Yes. Once subscribed, you can add as many requests to your queue as you like, and they will be delivered one by one with rapid turnarounds and unlimited revisions.',
+    'What databases and data infrastructure do you work with?',
+    'I work extensively with PostgreSQL and pgvector for relational data and semantic embeddings, Redis for low-latency caching and pub/sub message brokering, MongoDB for flexible document storage, and Celery for distributed background queues.',
   ],
   [
-    'How fast will I receive my work?',
-    'Most design requests are completed within 48 to 72 hours. Complex deliverables like comprehensive design systems or full web builds are broken down into continuous milestone drops.',
+    'What is your academic background and availability?',
+    'I am a B.Tech Computer Science / IT student with verified track records in competitive hackathons, open source contributions, and product development. I am open to software engineering roles, AI product internships, and technical collaborations.',
   ],
   [
-    'What if I have a single project?',
-    'You can pause or cancel your subscription anytime once your project is complete, or engage with our Foundation tier for a dedicated, single-scope sprint.',
+    'How do you approach code quality, testing, and system design?',
+    'I prioritize clean modular architectures, strict type safety with TypeScript and Pydantic, reproducible containerization using Docker, clear error handling, and robust database optimization.',
   ],
 ]
 
 const MARQUEE_LOGOS = [
-  { id: 'monaco', content: <span className="logo-monaco">monaco</span> },
-  { id: 'oslo', content: <span className="logo-oslo">oslo.</span> },
-  { id: 'savannah', content: <span className="logo-savannah">SAVANNAH</span> },
+  { id: 'python', content: <span className="logo-monaco">PYTHON</span> },
+  { id: 'langgraph', content: <span className="logo-oslo">LangGraph.</span> },
+  { id: 'fastapi', content: <span className="logo-savannah">FASTAPI</span> },
   {
-    id: 'basel',
+    id: 'postgres',
     content: (
       <span className="logo-basel">
         <span className="basel-checkbox" aria-hidden="true">✔</span>
-        <span>Basel</span>
+        <span>PostgreSQL</span>
       </span>
     ),
   },
-  { id: 'manila', content: <span className="logo-manila">Manila.</span> },
+  { id: 'nextjs', content: <span className="logo-manila">Next.js.</span> },
 ]
 
 function useReveal() {
@@ -138,12 +160,12 @@ function Reveal({ children, className = '' }) {
 }
 
 /* Global Micro-Accents: Section Indicator Row */
-function SectionIndicatorRow({ index, name }) {
+function SectionIndicatorRow({ index, name, year = '2026' }) {
   return (
     <div className="section-indicator-row">
       <span className="indicator-left">( {index} )</span>
       <span className="indicator-center">({name})</span>
-      <span className="indicator-right">(c) 2025</span>
+      <span className="indicator-right">(c) {year}</span>
     </div>
   )
 }
@@ -224,7 +246,7 @@ function App() {
     <div className={`app ${quickToggled ? 'hud-mode' : ''}`}>
       {/* PERSISTENT CHROME: 1. Floating Header Dock */}
       <header className="floating-header-dock">
-        {/* Left Element: Wordmark FUEL® with 2x2 Tile Grid */}
+        {/* Left Element: Wordmark SUBHANKAR® with 2x2 Tile Grid */}
         <a href="#home" className="dock-wordmark">
           <span className="logo-grid-icon" aria-hidden="true">
             <span className="tile tile-orange" />
@@ -232,7 +254,7 @@ function App() {
             <span className="tile tile-white" />
             <span className="tile tile-orange" />
           </span>
-          <span>FUEL®</span>
+          <span>SUBHANKAR®</span>
         </a>
 
         {/* Center Element: Pill Nav Container */}
@@ -241,7 +263,7 @@ function App() {
             Home<sup>01</sup>
           </a>
           <a href="#portfolio" className="dock-nav-link" onClick={() => setNavOpen(false)}>
-            Portfolio<sup>02</sup>
+            Projects<sup>02</sup>
           </a>
           <a href="#about" className="dock-nav-link" onClick={() => setNavOpen(false)}>
             About<sup>03</sup>
@@ -251,17 +273,17 @@ function App() {
           </a>
         </nav>
 
-        {/* Right Element: CEO Card Badge */}
+        {/* Right Element: Engineer Profile Badge */}
         <div className="dock-ceo-badge">
           <img
-            src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100&q=80"
-            alt="Louisiana KD6 avatar"
+            src="/editorial_man.jpg"
+            alt="Subhankar Nath avatar"
             className="dock-ceo-avatar"
           />
           <div className="dock-ceo-info">
-            <span className="dock-ceo-title">Meet the CEO</span>
-            <span className="dock-ceo-name">Louisiana KD6</span>
-            <span className="dock-ceo-role">CEO</span>
+            <span className="dock-ceo-title">AI Product Builder</span>
+            <span className="dock-ceo-name">Subhankar Nath</span>
+            <span className="dock-ceo-role">AI / Full-Stack</span>
           </div>
         </div>
 
@@ -291,13 +313,13 @@ function App() {
 
       {/* Attribution Pill */}
       <a
-        href="https://www.framer.com"
+        href="https://github.com/subhankar235"
         target="_blank"
         rel="noopener noreferrer"
         className="floating-attribution-pill"
       >
         <FramerGlyph />
-        <span>Made in Framer</span>
+        <span>subhankar235</span>
       </a>
 
       {/* SECTION 1: HERO (DARK THEME - PINNED UNDERNEATH) */}
@@ -324,10 +346,10 @@ function App() {
         {/* Center-Left Pitch Block (~35% down from top, max width 380px) */}
         <div className="hero-pitch-block">
           <p className="hero-pitch-text">
-            Pick a plan, submit a job request, and your イメージ will kickoff within 24 hours.
+            Architecting autonomous AI agents, production RAG pipelines, and scalable full-stack applications with high-performance systems.
           </p>
           <a href="#portfolio" className="hero-pitch-cta">
-            <span>Explore Now</span>
+            <span>Explore Projects</span>
             <span className="bracket-arrow" aria-hidden="true">⌝</span>
           </a>
         </div>
@@ -340,22 +362,22 @@ function App() {
           <span>+</span>
         </div>
 
-        {/* Lower Stack: Meta Column on Left alongside Massive FUEL X Wordmark */}
+        {/* Lower Stack: Meta Column on Left alongside Massive SUBHANKAR Wordmark */}
         <div className="hero-lower-section">
           <div className="hero-meta-column">
             {/* Lower-Left Angled Meta Index */}
             <div className="hero-meta-index">
               <div>
-                01<span className="accent-slash">/</span> Strategy
+                01<span className="accent-slash">/</span> AI Systems
               </div>
-              <div>Videography</div>
-              <div>Branding</div>
+              <div>Full-Stack Dev</div>
+              <div>Agentic AI &amp; RAG</div>
             </div>
 
-            {/* Bottom Meta Bar: © 2025 followed by audio frequency visualizer bar and 19° */}
+            {/* Bottom Meta Bar: © 2026 followed by audio frequency visualizer bar and B.Tech CSE */}
             <div className="hero-meta-bar">
               <span className="orange-square" />
-              <span>© 2025</span>
+              <span>© 2026</span>
               <span className="soundwave-visualizer" aria-label="Audio frequency visualizer">
                 <span className="bar" />
                 <span className="bar" />
@@ -370,24 +392,24 @@ function App() {
                 <span className="bar" />
                 <span className="bar" />
               </span>
-              <span>19°</span>
+              <span>B.Tech CSE</span>
             </div>
           </div>
 
-          {/* Base Brand Wordmark: FUEL X */}
-          <h1 className="hero-brand-wordmark">FUEL X</h1>
+          {/* Base Brand Wordmark: SUBHANKAR */}
+          <h1 className="hero-brand-wordmark">SUBHANKAR</h1>
         </div>
       </section>
 
       {/* SECTION 2: ABOUT US (LIGHT THEME) */}
       <section className="about-section" id="about">
         {/* Section Meta Header */}
-        <SectionIndicatorRow index="01" name="About Us" />
+        <SectionIndicatorRow index="01" name="About" />
 
         {/* Full-width editorial display headline */}
         <Reveal>
           <h2 className="about-display-statement">
-            Design-forward impressive agency crafting bold visuals, structured layouts, and high-impact digital 3D Swiss inspired by modern aesthetics®.
+            AI Engineer and Full-Stack Developer building intelligent software products, autonomous agentic systems, and robust database architectures.
           </h2>
         </Reveal>
 
@@ -399,54 +421,54 @@ function App() {
               <img
                 className="about-portrait-img"
                 src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=900&q=85"
-                alt="Editorial portrait of a male model in a white tank top against a saturated dark-red background"
+                alt="Editorial portrait representing Subhankar Nath, developer and AI product builder"
               />
             </div>
           </Reveal>
 
           {/* Right Column (60%): Stacked Hairline Rows */}
           <Reveal className="about-right-col">
-            {/* Row 1 (+Pre) */}
+            {/* Row 1 (+Profile) */}
             <div className="about-hairline-row">
-              <label className="about-row-tag">(+Pre)</label>
+              <label className="about-row-tag">(+Profile)</label>
               <p className="about-row-body">
-                Igniting ideas with precision and intentional design. Fuel transforms raw creativity into structured visual systems that shape brands and elevate digital experiences.
+                B.Tech CSE/IT student focused on generative AI, autonomous agent workflows, and scalable backend engineering. Passionate about translating complex system requirements into production-ready, reliable software.
               </p>
             </div>
 
-            {/* Row 2 (+Post) */}
+            {/* Row 2 (+Engineering) */}
             <div className="about-hairline-row">
-              <label className="about-row-tag">(+Post)</label>
+              <label className="about-row-tag">(+Engineering)</label>
               <p className="about-row-body">
-                Driven by bold aesthetics and functional simplicity. Fuel blends modern form with purposeful detail, delivering refined experiences that push brands forward.
+                Specializing in multi-agent orchestration with LangGraph, semantic vector search with pgvector, PostgreSQL internals, high-concurrency APIs with FastAPI, and reactive frontends with Next.js and TypeScript.
               </p>
             </div>
 
-            {/* Row 3 (+Results) */}
+            {/* Row 3 (+Track Record) */}
             <div className="about-hairline-row">
-              <label className="about-row-tag">(+Results)</label>
+              <label className="about-row-tag">(+Track Record)</label>
               <div className="about-metrics-container">
                 <div className="about-metric-item">
-                  <span>New clients</span>
-                  <span className="metric-val">15</span>
+                  <span>Hackathon Wins</span>
+                  <span className="metric-val">4</span>
                 </div>
                 <div className="about-metric-item">
-                  <span>Success rate</span>
-                  <span className="metric-val">100%</span>
+                  <span>DSA Solved</span>
+                  <span className="metric-val">300+</span>
                 </div>
               </div>
             </div>
 
-            {/* Bottom Action: Explore Now ⤤ anchored to the bottom right */}
+            {/* Bottom Action: Explore Projects ⤤ anchored to the bottom right */}
             <div className="about-bottom-action">
-              <Button href="#portfolio">Explore Now</Button>
+              <Button href="#portfolio">Explore Projects</Button>
             </div>
           </Reveal>
         </div>
       </section>
 
-      {/* SECTION 3: CLIENT LOGO MARQUEE (LIGHT THEME) */}
-      <section className="marquee-container" aria-label="Client Logo Marquee">
+      {/* SECTION 3: TECH STACK MARQUEE (LIGHT THEME) */}
+      <section className="marquee-container" aria-label="Core Technologies Marquee">
         <div className="marquee-track">
           {[0, 1].map(stripIndex => (
             <div className="marquee-strip" key={stripIndex} aria-hidden={stripIndex === 1}>
@@ -460,21 +482,21 @@ function App() {
         </div>
       </section>
 
-      {/* SECTION 4: PORTFOLIO SHOWCASE "FX-25'" (LIGHT THEME) */}
+      {/* SECTION 4: PORTFOLIO SHOWCASE "SYSTEMS" (LIGHT THEME) */}
       <section className="section portfolio-section" id="portfolio">
-        {/* Section Meta Header: ( 02 ) | (Portfolio) | (c) 2025 */}
-        <SectionIndicatorRow index="02" name="Portfolio" />
+        {/* Section Meta Header: ( 02 ) | (Featured Projects) | (c) 2026 */}
+        <SectionIndicatorRow index="02" name="Featured Projects" />
 
         <div className="portfolio-layout">
           {/* Left Sticky Column */}
           <div className="portfolio-left-sticky">
             <Reveal>
-              <h2 className="portfolio-display-header">FX-25'</h2>
+              <h2 className="portfolio-display-header">SYSTEMS</h2>
             </Reveal>
 
             <Reveal>
               <a href="#contact" className="portfolio-join-btn">
-                <span>Join Us Now</span>
+                <span>Get in Touch</span>
                 <ArrowUpRight size={14} className="anchor-arrow" />
               </a>
             </Reveal>
@@ -502,7 +524,7 @@ function App() {
                   alt="Avatar thumbnail"
                   className="portfolio-capsule-avatar"
                 />
-                <span>See all (07)</span>
+                <span>See all (05)</span>
               </div>
             </div>
 
@@ -545,21 +567,21 @@ function App() {
         </div>
       </section>
 
-      {/* SECTION 5: PREMIUM SERVICES (DARK THEME) */}
+      {/* SECTION 5: PREMIUM CAPABILITIES (DARK THEME) */}
       <section className="premium-services-section has-reg-marks" id="services">
         <RegistrationMarks />
-        {/* Section Meta Header: ( 03 ) | (Premium Services) | (c) 2025 */}
-        <SectionIndicatorRow index="03" name="Premium Services" />
+        {/* Section Meta Header: ( 03 ) | (Engineering Disciplines) | (c) 2026 */}
+        <SectionIndicatorRow index="03" name="Engineering Disciplines" />
 
-        {/* Manifesto Headline & Explore More Action */}
+        {/* Manifesto Headline & Action */}
         <div className="services-manifesto-wrap">
           <Reveal>
             <h2 className="services-manifesto-headline">
-              Design-driven studio delivering structured visuals, refined digital system, and high-impact brand experiences shaped by aesthetics &amp; Fuel®.
+              Building autonomous agent workflows, production-ready RAG architectures, and resilient full-stack systems designed for speed, intelligence, and scale.
             </h2>
           </Reveal>
           <Reveal className="services-cta-row">
-            <Button href="#contact">Explore More</Button>
+            <Button href="#contact">Contact Developer</Button>
           </Reveal>
         </div>
 
@@ -591,30 +613,30 @@ function App() {
         </div>
       </section>
 
-      {/* SECTION 6: PRICING TIER MATRIX (3-COLUMN SPLIT) */}
+      {/* SECTION 6: TECHNICAL STACK MATRIX (3-COLUMN SPLIT) */}
       <section className="section pricing-section" id="pricing">
-        {/* Section Meta Header: ( 04 ) | (Pricing) | (c) 2025 */}
-        <SectionIndicatorRow index="04" name="Pricing" />
+        {/* Section Meta Header: ( 04 ) | (Technical Stack) | (c) 2026 */}
+        <SectionIndicatorRow index="04" name="Technical Stack" />
 
         <div className="pricing-grid-3col">
-          {/* Card 1 — Starter (White Surface) */}
+          {/* Card 1 — Frontend & Core Languages */}
           <Reveal>
             <div className="pricing-card-box card-starter">
               <div>
                 <div className="pricing-card-header">
-                  <h3 className="pricing-card-title">Starter</h3>
+                  <h3 className="pricing-card-title">Frontend &amp; Languages</h3>
                   <p className="pricing-card-desc">
-                    Essential design support for new brands taking the first step.
+                    Core programming foundation and modern responsive web systems.
                   </p>
                 </div>
 
                 <div className="pricing-price-display">
-                  <strong>$ 999</strong>
-                  <small>/ Month</small>
+                  <strong>React &amp; Next</strong>
+                  <small>/ Architecture</small>
                 </div>
 
-                <a href="#contact" className="pricing-btn starter-btn">
-                  <span>Join Us Now</span>
+                <a href="https://github.com/subhankar235" target="_blank" rel="noopener noreferrer" className="pricing-btn starter-btn">
+                  <span>View GitHub</span>
                   <ArrowUpRight size={14} className="anchor-arrow" />
                 </a>
               </div>
@@ -622,84 +644,88 @@ function App() {
               <div className="pricing-features-wrap">
                 <div className="pricing-feature-item">
                   <span className="pricing-feature-plus">+</span>
-                  <span>Custom-crafted visual identity</span>
+                  <span>Python, JavaScript, C, C++</span>
                 </div>
                 <div className="pricing-feature-item">
                   <span className="pricing-feature-plus">+</span>
-                  <span>Responsive, modern website design</span>
+                  <span>React.js, Next.js, Redux Toolkit</span>
                 </div>
                 <div className="pricing-feature-item">
                   <span className="pricing-feature-plus">+</span>
-                  <span>High-quality imagery and production</span>
+                  <span>Tailwind CSS &amp; Responsive UI Design</span>
                 </div>
               </div>
             </div>
           </Reveal>
 
-          {/* Card 2 — Professional (Off-White Surface) */}
+          {/* Card 2 — Backend & Databases */}
           <Reveal>
             <div className="pricing-card-box card-professional">
               <div>
                 <div className="pricing-card-header">
-                  <h3 className="pricing-card-title">Professional</h3>
+                  <h3 className="pricing-card-title">Backend &amp; Databases</h3>
                   <p className="pricing-card-desc">
-                    Ideal for brands seeking refined systems and digital presence.
+                    High-performance server APIs, message brokers, and persistent storage.
                   </p>
                 </div>
 
                 <div className="pricing-price-display">
-                  <strong>$ 7299</strong>
-                  <small>/ Month</small>
+                  <strong>FastAPI &amp; Node</strong>
+                  <small>/ Microservices</small>
                 </div>
 
-                <a href="#contact" className="pricing-btn professional-btn">
-                  <span>Join Us Now</span>
+                <a href="#portfolio" className="pricing-btn professional-btn">
+                  <span>Explore Work</span>
                   <ArrowUpRight size={14} className="anchor-arrow" />
                 </a>
               </div>
 
               <div className="pricing-features-wrap">
-                <div className="pricing-includes-note">Includes all Starter features, plus:</div>
+                <div className="pricing-includes-note">Includes core languages, plus:</div>
                 <div className="pricing-feature-item">
                   <span className="pricing-feature-plus">+</span>
-                  <span>Fast, optimized performance setup</span>
+                  <span>Node.js, Express.js, FastAPI</span>
+                </div>
+                <div className="pricing-feature-item">
+                  <span className="pricing-feature-plus">+</span>
+                  <span>PostgreSQL, pgvector, Redis, MongoDB</span>
                 </div>
               </div>
             </div>
           </Reveal>
 
-          {/* Card 3 — Elite (Inverted Black Surface) */}
+          {/* Card 3 — AI & Infrastructure */}
           <Reveal>
             <div className="pricing-card-box card-elite has-reg-marks">
               <RegistrationMarks showCenter={false} />
               <div>
                 <div className="pricing-card-header">
-                  <h3 className="pricing-card-title">Elite</h3>
+                  <h3 className="pricing-card-title">AI &amp; Infrastructure</h3>
                   <p className="pricing-card-desc">
-                    High-touch and fully crafted brand experience by Fuel.
+                    Autonomous intelligence, RAG orchestration, and cloud infrastructure.
                   </p>
                 </div>
 
                 <div className="pricing-price-display">
-                  <strong>$ 10999</strong>
-                  <small>/ Month</small>
+                  <strong>LangGraph &amp; AI</strong>
+                  <small>/ Agentic Systems</small>
                 </div>
 
                 <a href="#contact" className="pricing-btn elite-btn">
-                  <span>Join Us Now</span>
+                  <span>Get in Touch</span>
                   <ArrowUpRight size={14} className="anchor-arrow" />
                 </a>
               </div>
 
               <div className="pricing-features-wrap">
-                <div className="pricing-includes-note">Includes all Professional features, plus:</div>
+                <div className="pricing-includes-note">Includes backend capabilities, plus:</div>
                 <div className="pricing-feature-item">
                   <span className="pricing-feature-plus">+</span>
-                  <span>Seamless CMS and organization</span>
+                  <span>LLMs, RAG, LangChain, LangGraph, AI Agents, LlamaIndex</span>
                 </div>
                 <div className="pricing-feature-item">
                   <span className="pricing-feature-plus">+</span>
-                  <span>Dedicated support for revisions</span>
+                  <span>Docker, Git, GitHub, Vercel, Prisma</span>
                 </div>
               </div>
             </div>
@@ -707,16 +733,16 @@ function App() {
         </div>
       </section>
 
-      {/* SECTION 7: TESTIMONIALS (LIGHT THEME) */}
+      {/* SECTION 7: TESTIMONIALS / RECOGNITION (LIGHT THEME) */}
       <section className="section testimonials-section" id="voices">
-        {/* Section Meta Header: ( 05 ) | (Testimonial) | (c) 2025 */}
-        <SectionIndicatorRow index="05" name="Testimonial" />
+        {/* Section Meta Header: ( 05 ) | (Recognition) | (c) 2026 */}
+        <SectionIndicatorRow index="05" name="Recognition" />
 
         <div className="testimonials-layout">
           {/* Left Column: Logo, Slider Nav, Author Pill */}
           <Reveal className="test-left-col">
             <div className="test-logo-wrap">
-              <span className="logo-oslo">oslo.</span>
+              <span className="logo-oslo">IIIT KALYANI</span>
             </div>
 
             <div className="test-nav-controls">
@@ -730,13 +756,13 @@ function App() {
 
             <div className="test-author-pill">
               <img
-                src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120&q=80"
-                alt="Adrian Velasco"
+                src="/editorial_man.jpg"
+                alt="Winter of Code 5.0"
                 className="test-author-avatar"
               />
               <div className="test-author-info">
-                <span className="test-author-name">Adrian Velasco</span>
-                <span className="test-author-role">NovaLabs / Creative Lead</span>
+                <span className="test-author-name">Winter of Code 5.0</span>
+                <span className="test-author-role">IIIT Kalyani / WallGodds</span>
               </div>
             </div>
           </Reveal>
@@ -745,21 +771,21 @@ function App() {
           <Reveal className="test-center-col">
             <div className="test-quote-mark" aria-hidden="true">“</div>
             <p className="test-quote-text">
-              "Fuel delivered with clarity. Their structured workflow and fast turnaround made our redesign launch seamless. They've become our trusted partner for every major creative push."
+              "Selected for Winter of Code 5.0 at IIIT Kalyani under WallGodds. Known for tackling complex architectural challenges, architecting agentic workflows, and delivering reliable software systems under demanding conditions."
             </p>
           </Reveal>
 
           {/* Right Column: Stacked Metric Cards Divided by Hairline Borders */}
           <Reveal className="test-right-col">
             <div className="test-metric-card">
-              <div className="test-metric-number">122+</div>
-              <div className="test-metric-title">Success Rate</div>
-              <div className="test-metric-subtitle">Reliable execution</div>
+              <div className="test-metric-number">4</div>
+              <div className="test-metric-title">Hackathon Tracks Won</div>
+              <div className="test-metric-subtitle">Competitive hackathons</div>
             </div>
             <div className="test-metric-card">
-              <div className="test-metric-number">99%</div>
-              <div className="test-metric-title">Client Satisfaction</div>
-              <div className="test-metric-subtitle">Seamless delivery</div>
+              <div className="test-metric-number">8</div>
+              <div className="test-metric-title">Hackathon Finalist</div>
+              <div className="test-metric-subtitle">Including MLH hackathons</div>
             </div>
           </Reveal>
         </div>
@@ -767,7 +793,7 @@ function App() {
 
       {/* SECTION 8: PROJECT ARCHIVE / INDEX (LIGHT THEME) */}
       <section className="section project-archive-section" id="archive">
-        {/* Section Meta Header: ( 06 ) | (Archive) | (c) 2025 */}
+        {/* Section Meta Header: ( 06 ) | (Archive) | (c) 2026 */}
         <SectionIndicatorRow index="06" name="Archive" />
 
         <div className="archive-interactive-list">
@@ -796,11 +822,11 @@ function App() {
 
       {/* SECTION 9: MEDIA BANNER & STATS INTERSTITIAL */}
       <section className="section interstitial-section" id="reach">
-        {/* Top Visual Interstitial: Wide panoramic landscape image of an outdoor villa swimming pool illuminated at twilight */}
+        {/* Top Visual Interstitial */}
         <div className="interstitial-media-banner">
           <img
             src="https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=1800&q=85"
-            alt="Outdoor villa swimming pool illuminated at twilight"
+            alt="Modernist twilight architectural landscape"
             className="interstitial-media-img"
           />
           <div className="interstitial-media-scrim" />
@@ -813,32 +839,32 @@ function App() {
         </div>
 
         {/* Bottom Numerical Stats Row */}
-        <SectionIndicatorRow index="07" name="Stats" />
+        <SectionIndicatorRow index="07" name="Performance Metrics" />
 
         <div className="stats-split-grid">
           <Reveal className="stats-col left-col">
-            <span className="stats-giant-digits">2.06M</span>
-            <span className="stats-descriptor-label">Global Impressions</span>
+            <span className="stats-giant-digits">300+</span>
+            <span className="stats-descriptor-label">DSA Problems Solved</span>
           </Reveal>
           <Reveal className="stats-col right-col">
-            <span className="stats-giant-digits">160K</span>
-            <span className="stats-descriptor-label">Community Reach</span>
+            <span className="stats-giant-digits">12+</span>
+            <span className="stats-descriptor-label">Hackathon Wins &amp; Finalist Tracks</span>
           </Reveal>
         </div>
       </section>
 
       {/* SECTION 10: FAQ (LIGHT THEME) */}
       <section className="section faq-section" id="faq">
-        {/* Section Meta Header: ( 08 ) | (Frequently Asked Questions) | (c) 2025 */}
+        {/* Section Meta Header: ( 08 ) | (Frequently Asked Questions) | (c) 2026 */}
         <SectionIndicatorRow index="08" name="Frequently Asked Questions" />
 
         <div className="faq-split-grid">
-          {/* Left Column (Reel Preview): Video card with rounded corners (rounded-xl overflow-hidden aspect-[4/3]). Woman with voluminous red curly hair looking toward camera. Bottom Overlay Bar: Label ▶ Play on left, Showreel on right. */}
+          {/* Left Column (Reel Preview) */}
           <Reveal className="faq-reel-col">
             <div className="reel-card">
               <img
                 src="https://images.unsplash.com/photo-1589571894960-20bbe2828d0a?w=1000&q=80"
-                alt="Woman with voluminous red curly hair looking toward camera"
+                alt="Engineering showreel overview"
                 className="reel-image"
                 loading="lazy"
               />
@@ -847,12 +873,12 @@ function App() {
                   <Play size={12} fill="currentColor" />
                   <span>Play</span>
                 </span>
-                <span className="reel-label-right">Showreel</span>
+                <span className="reel-label-right">Engineering Reel</span>
               </div>
             </div>
           </Reveal>
 
-          {/* Right Column (5-Item Accordion): Five horizontal rows bounded by 1px solid rgba(0,0,0,0.1). Clicking toggles smooth height expansion (auto), while trailing + icon rotates 45deg to form an × */}
+          {/* Right Column (5-Item Accordion) */}
           <Reveal className="faq-accordion">
             {FAQS.map(([q, a], i) => (
               <div className={`faq-row ${faqOpen === i ? 'open' : ''}`} key={q}>
@@ -876,19 +902,19 @@ function App() {
       {/* SECTION 11: MEGA FOOTER (DARK THEME) */}
       <footer className="dark section mega-footer has-reg-marks" id="contact">
         <RegistrationMarks showCenter={false} />
-        {/* Section Meta Header: ( 09 ) | (Contact) | (c) 2025 */}
+        {/* Section Meta Header: ( 09 ) | (Contact) | (c) 2026 */}
         <SectionIndicatorRow index="09" name="Contact" />
 
         {/* Top Grid */}
         <div className="footer-mega-top">
           {/* Left Column */}
           <Reveal>
-            <h3 className="footer-eyebrow">Let's work together</h3>
-            <a href="mailto:sayhi@fuelstudio.com" className="footer-massive-email">
-              sayhi@fuelstudio.com
+            <h3 className="footer-eyebrow">Let's build something intelligent together</h3>
+            <a href="mailto:nathsubhankar57@gmail.com" className="footer-massive-email">
+              nathsubhankar57@gmail.com
             </a>
-            <a href="mailto:sayhi@fuelstudio.com" className="footer-contact-btn">
-              <span>Contact Now</span>
+            <a href="mailto:nathsubhankar57@gmail.com" className="footer-contact-btn">
+              <span>Get in Touch</span>
               <ArrowUpRight size={14} className="anchor-arrow" />
             </a>
           </Reveal>
@@ -896,23 +922,23 @@ function App() {
           {/* Right Column (Nav Stack) */}
           <Reveal>
             <nav className="footer-nav-stack" aria-label="Footer Navigation">
-              <a href="#home" className="footer-nav-row">
-                <span className="footer-nav-label">Home</span>
+              <a href="https://github.com/subhankar235" target="_blank" rel="noopener noreferrer" className="footer-nav-row">
+                <span className="footer-nav-label">GitHub</span>
                 <span className="footer-nav-leader" aria-hidden="true" />
                 <span className="footer-nav-num">01</span>
               </a>
-              <a href="#portfolio" className="footer-nav-row">
-                <span className="footer-nav-label">Portfolio</span>
+              <a href="https://linkedin.com/in/subhankar235" target="_blank" rel="noopener noreferrer" className="footer-nav-row">
+                <span className="footer-nav-label">LinkedIn</span>
                 <span className="footer-nav-leader" aria-hidden="true" />
                 <span className="footer-nav-num">02</span>
               </a>
-              <a href="#about" className="footer-nav-row">
-                <span className="footer-nav-label">About</span>
+              <a href="#portfolio" className="footer-nav-row">
+                <span className="footer-nav-label">Projects</span>
                 <span className="footer-nav-leader" aria-hidden="true" />
                 <span className="footer-nav-num">03</span>
               </a>
-              <a href="#contact" className="footer-nav-row">
-                <span className="footer-nav-label">Contact</span>
+              <a href="#about" className="footer-nav-row">
+                <span className="footer-nav-label">About</span>
                 <span className="footer-nav-leader" aria-hidden="true" />
                 <span className="footer-nav-num">04</span>
               </a>
@@ -920,7 +946,7 @@ function App() {
           </Reveal>
         </div>
 
-        {/* Mid-Divider Crosshairs: Horizontal hairline divide punctuated by four equidistant + register crosshairs */}
+        {/* Mid-Divider Crosshairs */}
         <div className="footer-mid-crosshairs" aria-hidden="true">
           <span>+</span>
           <span>+</span>
@@ -928,13 +954,13 @@ function App() {
           <span>+</span>
         </div>
 
-        {/* Bottom Brand Anchor: Full-bleed massive brutalist lettering across baseline: FUEL X, docked directly above on right edge: (c) 2025 */}
+        {/* Bottom Brand Anchor: Full-bleed massive brutalist lettering across baseline: SUBHANKAR */}
         <div className="footer-bottom-brand-wrap">
           <div className="footer-copyright-dock">
-            <span>(c) 2025</span>
+            <span>(c) 2026</span>
           </div>
           <div className="footer-brutalist-wordmark">
-            FUEL X
+            SUBHANKAR
           </div>
         </div>
       </footer>

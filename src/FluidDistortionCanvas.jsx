@@ -205,7 +205,7 @@ function createProgram(gl, vsSource, fsSource) {
 }
 
 /**
- * Pre-processes the editorial portrait image with the exact FUEL X chromatic palette:
+ * Pre-processes the editorial portrait image with the chromatic palette:
  * - Pure pitch background / silhouette: #000000
  * - Deep crimson shadows / vignette: #3B0502 to #780C05 / #550803
  * - Saturated fiery amber/orange skin lighting: #E85011 to #FF5A1F
